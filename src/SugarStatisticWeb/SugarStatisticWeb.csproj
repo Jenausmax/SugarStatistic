@@ -15,6 +15,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\SugarStatistic.Data\SugarStatistic.Data.csproj" />
+      <ProjectReference Include="..\SugarStatistic.Migration\SugarStatistic.Migration.csproj" />
     </ItemGroup>
 
     <ItemGroup>

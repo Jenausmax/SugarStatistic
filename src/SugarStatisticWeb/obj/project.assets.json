@@ -924,7 +924,6 @@
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "9.0.5",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "9.0.4",
-          "SugarStatistic.Migration": "1.0.0",
           "SugarStatistic.Models": "1.0.0"
         },
         "compile": {
@@ -939,7 +938,8 @@
         "framework": ".NETCoreApp,Version=v9.0",
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "9.0.5",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "9.0.4"
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "9.0.4",
+          "SugarStatistic.Data": "1.0.0"
         },
         "compile": {
           "bin/placeholder/SugarStatistic.Migration.dll": {}
@@ -2866,7 +2866,8 @@
       "Microsoft.EntityFrameworkCore >= 9.0.5",
       "Microsoft.EntityFrameworkCore.Design >= 9.0.5",
       "Microsoft.EntityFrameworkCore.Tools >= 9.0.5",
-      "SugarStatistic.Data >= 1.0.0"
+      "SugarStatistic.Data >= 1.0.0",
+      "SugarStatistic.Migration >= 1.0.0"
     ]
   },
   "packageFolders": {
@@ -2896,6 +2897,9 @@
           "projectReferences": {
             "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Data/SugarStatistic.Data.csproj": {
               "projectPath": "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Data/SugarStatistic.Data.csproj"
+            },
+            "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Migration/SugarStatistic.Migration.csproj": {
+              "projectPath": "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Migration/SugarStatistic.Migration.csproj"
             }
           }
         }

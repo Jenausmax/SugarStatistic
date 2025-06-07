@@ -918,20 +918,6 @@
           "buildTransitive/net6.0/_._": {}
         }
       },
-      "SugarStatistic.Migration/1.0.0": {
-        "type": "project",
-        "framework": ".NETCoreApp,Version=v9.0",
-        "dependencies": {
-          "Microsoft.EntityFrameworkCore": "9.0.5",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "9.0.4"
-        },
-        "compile": {
-          "bin/placeholder/SugarStatistic.Migration.dll": {}
-        },
-        "runtime": {
-          "bin/placeholder/SugarStatistic.Migration.dll": {}
-        }
-      },
       "SugarStatistic.Models/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v8.0",
@@ -2829,11 +2815,6 @@
         "useSharedDesignerContext.txt"
       ]
     },
-    "SugarStatistic.Migration/1.0.0": {
-      "type": "project",
-      "path": "../SugarStatistic.Migration/SugarStatistic.Migration.csproj",
-      "msbuildProject": "../SugarStatistic.Migration/SugarStatistic.Migration.csproj"
-    },
     "SugarStatistic.Models/1.0.0": {
       "type": "project",
       "path": "../SugarStatistic.Models/SugarStatistic.Models.csproj",
@@ -2846,7 +2827,6 @@
       "Microsoft.EntityFrameworkCore.Design >= 9.0.5",
       "Microsoft.EntityFrameworkCore.Tools >= 9.0.5",
       "Npgsql.EntityFrameworkCore.PostgreSQL >= 9.0.4",
-      "SugarStatistic.Migration >= 1.0.0",
       "SugarStatistic.Models >= 1.0.0"
     ]
   },
@@ -2875,9 +2855,6 @@
         "net9.0": {
           "targetAlias": "net9.0",
           "projectReferences": {
-            "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Migration/SugarStatistic.Migration.csproj": {
-              "projectPath": "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Migration/SugarStatistic.Migration.csproj"
-            },
             "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Models/SugarStatistic.Models.csproj": {
               "projectPath": "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Models/SugarStatistic.Models.csproj"
             }

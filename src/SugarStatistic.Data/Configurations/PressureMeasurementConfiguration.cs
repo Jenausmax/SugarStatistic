@@ -4,6 +4,9 @@ using SugarStatistic.Models.Models;
 
 namespace SugarStatistic.Data.Configurations;
 
+/// <summary>
+/// Конфигурация <see cref="PressureMeasurement"/>.
+/// </summary>
 public class PressureMeasurementConfiguration : IEntityTypeConfiguration<PressureMeasurement>
 {
     public void Configure(EntityTypeBuilder<PressureMeasurement> builder)
@@ -16,6 +19,7 @@ public class PressureMeasurementConfiguration : IEntityTypeConfiguration<Pressur
         builder.Property(x => x.LastUpdate);
         builder.Property(x => x.LowerPressure);
         builder.Property(x => x.UpperPressure);
+        
         builder.HasOne(x => x.User)
             .WithMany(x => x.PressureMeasurements)
             .HasForeignKey(x => x.UserId);

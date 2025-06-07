@@ -9,7 +9,8 @@
       "SugarStatistic.Migration/1.0.0": {
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "9.0.5",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "9.0.4"
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "9.0.4",
+          "SugarStatistic.Data": "1.0.0"
         },
         "runtime": {
           "SugarStatistic.Migration.dll": {}
@@ -175,6 +176,27 @@
             "fileVersion": "9.0.4.0"
           }
         }
+      },
+      "SugarStatistic.Data/1.0.0": {
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "9.0.5",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "9.0.4",
+          "SugarStatistic.Models": "1.0.0"
+        },
+        "runtime": {
+          "SugarStatistic.Data.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "SugarStatistic.Models/1.0.0": {
+        "runtime": {
+          "SugarStatistic.Models.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
       }
     }
   },
@@ -288,6 +310,16 @@
       "sha512": "sha512-mw5vcY2IEc7L+IeGrxpp/J5OSnCcjkjAgJYCm/eD52wpZze8zsSifdqV7zXslSMmfJG2iIUGZyo3KuDtEFKwMQ==",
       "path": "npgsql.entityframeworkcore.postgresql/9.0.4",
       "hashPath": "npgsql.entityframeworkcore.postgresql.9.0.4.nupkg.sha512"
+    },
+    "SugarStatistic.Data/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "SugarStatistic.Models/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
     }
   }
 }

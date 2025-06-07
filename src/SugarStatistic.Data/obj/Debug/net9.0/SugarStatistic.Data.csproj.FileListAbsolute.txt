@@ -22,9 +22,7 @@
 /Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Data/bin/Debug/net9.0/SugarStatistic.Data.runtimeconfig.json
 /Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Data/bin/Debug/net9.0/SugarStatistic.Data.dll
 /Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Data/bin/Debug/net9.0/SugarStatistic.Data.pdb
-/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Data/bin/Debug/net9.0/SugarStatistic.Migration.dll
 /Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Data/bin/Debug/net9.0/SugarStatistic.Models.dll
-/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Data/bin/Debug/net9.0/SugarStatistic.Migration.pdb
 /Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Data/bin/Debug/net9.0/SugarStatistic.Models.pdb
 /Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Data/obj/Debug/net9.0/SugarStatistic.Data.csproj.AssemblyReference.cache
 /Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Data/obj/Debug/net9.0/SugarStatistic.Data.GeneratedMSBuildEditorConfig.editorconfig
