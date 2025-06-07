@@ -1,0 +1,33 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SugarStatistic.Models", "SugarStatistic.Models\SugarStatistic.Models.csproj", "{00616499-4BF8-462B-AC9B-A21260306552}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SugarStatisticWeb", "SugarStatisticWeb\SugarStatisticWeb.csproj", "{B323194F-3C0C-4086-95D7-2A2E14A7D41A}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Infrastructure", "Infrastructure", "{C89880EC-F0E0-4E53-8079-69D26E993C26}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SugarStatistic.Data", "SugarStatistic.Data\SugarStatistic.Data.csproj", "{DC4B2945-0386-4ABE-A4B5-77D1D816BA0F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{00616499-4BF8-462B-AC9B-A21260306552}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{00616499-4BF8-462B-AC9B-A21260306552}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{00616499-4BF8-462B-AC9B-A21260306552}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{00616499-4BF8-462B-AC9B-A21260306552}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B323194F-3C0C-4086-95D7-2A2E14A7D41A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B323194F-3C0C-4086-95D7-2A2E14A7D41A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B323194F-3C0C-4086-95D7-2A2E14A7D41A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B323194F-3C0C-4086-95D7-2A2E14A7D41A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DC4B2945-0386-4ABE-A4B5-77D1D816BA0F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DC4B2945-0386-4ABE-A4B5-77D1D816BA0F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DC4B2945-0386-4ABE-A4B5-77D1D816BA0F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DC4B2945-0386-4ABE-A4B5-77D1D816BA0F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{DC4B2945-0386-4ABE-A4B5-77D1D816BA0F} = {C89880EC-F0E0-4E53-8079-69D26E993C26}
+	EndGlobalSection
+EndGlobal
