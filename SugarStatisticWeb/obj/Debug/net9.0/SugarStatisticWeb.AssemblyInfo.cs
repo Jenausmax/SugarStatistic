@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SugarStatisticWeb")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+82b395ebb54f56375a2942a2760699541faefffc")]
 [assembly: System.Reflection.AssemblyProductAttribute("SugarStatisticWeb")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SugarStatisticWeb")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
