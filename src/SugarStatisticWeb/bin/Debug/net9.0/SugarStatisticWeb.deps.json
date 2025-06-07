@@ -622,6 +622,10 @@
         }
       },
       "SugarStatistic.Migration/1.0.0": {
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "9.0.5",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "9.0.4"
+        },
         "runtime": {
           "SugarStatistic.Migration.dll": {
             "assemblyVersion": "1.0.0.0",

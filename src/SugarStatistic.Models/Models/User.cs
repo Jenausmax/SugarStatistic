@@ -13,5 +13,6 @@ public class User : Entity
     
     public string Salt { get; set; } = string.Empty;
     
-    public List<Measurement>? Measurements { get; set; }
+    public IEnumerable<SugarMeasurement>? SugarMeasurements { get; set; }
+    public IEnumerable<PressureMeasurement>? PressureMeasurements { get; set; }
 }

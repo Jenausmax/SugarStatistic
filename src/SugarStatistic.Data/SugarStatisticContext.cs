@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SugarStatistic.Data.Configurations;
 using SugarStatistic.Models.Models;
 
 namespace SugarStatistic.Data;
@@ -11,6 +12,13 @@ public class SugarStatisticContext : DbContext
         Database.EnsureCreated();
     }
     
-    public DbSet<Measurement> Measurements { get; set; } = null!;
+    public DbSet<PressureMeasurement> PressureMeasurements { get; set; } = null!;
+    public DbSet<SugarMeasurement> SugarMeasurements { get; set; } = null!;
     public DbSet<User> Users { get; set; } = null!;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfiguration(new SugarMeasurementConfiguration());
+        base.OnModelCreating(modelBuilder);
+    }
 }
