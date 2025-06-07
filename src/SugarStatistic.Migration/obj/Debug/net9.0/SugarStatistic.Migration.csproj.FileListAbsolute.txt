@@ -1,0 +1,12 @@
+/Users/maxm/RiderProjects/SugarStatistic/SugarStatistic.Migration/bin/Debug/net9.0/SugarStatistic.Migration.deps.json
+/Users/maxm/RiderProjects/SugarStatistic/SugarStatistic.Migration/bin/Debug/net9.0/SugarStatistic.Migration.dll
+/Users/maxm/RiderProjects/SugarStatistic/SugarStatistic.Migration/bin/Debug/net9.0/SugarStatistic.Migration.pdb
+/Users/maxm/RiderProjects/SugarStatistic/SugarStatistic.Migration/obj/Debug/net9.0/SugarStatistic.Migration.GeneratedMSBuildEditorConfig.editorconfig
+/Users/maxm/RiderProjects/SugarStatistic/SugarStatistic.Migration/obj/Debug/net9.0/SugarStatistic.Migration.AssemblyInfoInputs.cache
+/Users/maxm/RiderProjects/SugarStatistic/SugarStatistic.Migration/obj/Debug/net9.0/SugarStatistic.Migration.AssemblyInfo.cs
+/Users/maxm/RiderProjects/SugarStatistic/SugarStatistic.Migration/obj/Debug/net9.0/SugarStatistic.Migration.csproj.CoreCompileInputs.cache
+/Users/maxm/RiderProjects/SugarStatistic/SugarStatistic.Migration/obj/Debug/net9.0/SugarStatistic.Migration.sourcelink.json
+/Users/maxm/RiderProjects/SugarStatistic/SugarStatistic.Migration/obj/Debug/net9.0/SugarStatistic.Migration.dll
+/Users/maxm/RiderProjects/SugarStatistic/SugarStatistic.Migration/obj/Debug/net9.0/refint/SugarStatistic.Migration.dll
+/Users/maxm/RiderProjects/SugarStatistic/SugarStatistic.Migration/obj/Debug/net9.0/SugarStatistic.Migration.pdb
+/Users/maxm/RiderProjects/SugarStatistic/SugarStatistic.Migration/obj/Debug/net9.0/ref/SugarStatistic.Migration.dll
