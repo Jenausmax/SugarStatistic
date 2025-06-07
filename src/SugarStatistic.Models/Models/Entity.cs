@@ -5,7 +5,7 @@ namespace SugarStatistic.Models.Models;
 /// <summary>
 /// Сущность.
 /// </summary>
-public class Entity : IEntity, IDeleted, ILastUpdate
+public class Entity : IEntity<Entity>, IDeleted, ILastUpdate
 {
     /// <inheritdoc/>
     public int Id { get; set; }

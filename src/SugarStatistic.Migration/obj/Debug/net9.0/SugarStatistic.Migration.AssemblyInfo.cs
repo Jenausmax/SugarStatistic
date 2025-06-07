@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SugarStatistic.Migration")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c73d06f5b8c3ecb0ed9ea9c8f47bfcca36f979c3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+317142b706908a29ece946b704d68d36216fc246")]
 [assembly: System.Reflection.AssemblyProductAttribute("SugarStatistic.Migration")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SugarStatistic.Migration")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

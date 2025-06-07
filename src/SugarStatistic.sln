@@ -10,6 +10,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SugarStatistic.Data", "Suga
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SugarStatistic.Migration", "SugarStatistic.Migration\SugarStatistic.Migration.csproj", "{EF766FD7-F8B3-4DD1-AB13-72B6CE7CACA3}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SugarStatistic.Core", "SugarStatistic.Core\SugarStatistic.Core.csproj", "{63543FBE-8C61-4511-8C0D-A126817DE5C2}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -32,6 +34,10 @@ Global
 		{EF766FD7-F8B3-4DD1-AB13-72B6CE7CACA3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EF766FD7-F8B3-4DD1-AB13-72B6CE7CACA3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EF766FD7-F8B3-4DD1-AB13-72B6CE7CACA3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{63543FBE-8C61-4511-8C0D-A126817DE5C2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{63543FBE-8C61-4511-8C0D-A126817DE5C2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{63543FBE-8C61-4511-8C0D-A126817DE5C2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{63543FBE-8C61-4511-8C0D-A126817DE5C2}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{DC4B2945-0386-4ABE-A4B5-77D1D816BA0F} = {C89880EC-F0E0-4E53-8079-69D26E993C26}
