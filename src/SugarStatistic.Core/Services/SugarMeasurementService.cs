@@ -13,18 +13,18 @@ public class SugarMeasurementService
         _db = db;
     }
 
-    public async Task<List<SugarMeasurement>> Get()
+    public async Task<List<SugarMeasurement>> GetAsync()
     {
         return await _db.SugarMeasurements.ToListAsync();
     }
 
-    public async Task<SugarMeasurement?> GetId(int id)
+    public async Task<SugarMeasurement?> GetByIdAsync(int id)
     {
         return await _db.SugarMeasurements
             .FirstOrDefaultAsync(s => s.Id == id);
     }
 
-    public async Task<int> Create(SugarMeasurement entity)
+    public async Task<int> CreateAsync(SugarMeasurement entity)
     {
         var sugarMeasurement = await _db.SugarMeasurements.AddAsync(entity);
         return sugarMeasurement.Entity.Id;

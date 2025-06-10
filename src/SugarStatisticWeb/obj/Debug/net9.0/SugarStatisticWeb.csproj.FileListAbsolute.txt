@@ -256,3 +256,10 @@
 /Users/maxm/RiderProjects/SugarStatistic/src/SugarStatisticWeb/obj/Debug/net9.0/ref/SugarStatisticWeb.dll
 /Users/maxm/RiderProjects/SugarStatistic/src/SugarStatisticWeb/bin/Debug/net9.0/SugarStatistic.Migration.dll
 /Users/maxm/RiderProjects/SugarStatistic/src/SugarStatisticWeb/bin/Debug/net9.0/SugarStatistic.Migration.pdb
+/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatisticWeb/bin/Debug/net9.0/Microsoft.OpenApi.dll
+/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatisticWeb/bin/Debug/net9.0/Swashbuckle.AspNetCore.Swagger.dll
+/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatisticWeb/bin/Debug/net9.0/Swashbuckle.AspNetCore.SwaggerGen.dll
+/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatisticWeb/bin/Debug/net9.0/Swashbuckle.AspNetCore.SwaggerUI.dll
+/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatisticWeb/obj/Debug/net9.0/SugarStatisticWeb.MvcApplicationPartsAssemblyInfo.cs
+/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatisticWeb/bin/Debug/net9.0/SugarStatistic.Core.dll
+/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatisticWeb/bin/Debug/net9.0/SugarStatistic.Core.pdb

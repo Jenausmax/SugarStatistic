@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SugarStatistic.Data")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+317142b706908a29ece946b704d68d36216fc246")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1759ca0f1c830df0496e88fb986b978d404498cd")]
 [assembly: System.Reflection.AssemblyProductAttribute("SugarStatistic.Data")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SugarStatistic.Data")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -4,6 +4,71 @@
     "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatisticWeb/SugarStatisticWeb.csproj": {}
   },
   "projects": {
+    "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Core/SugarStatistic.Core.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Core/SugarStatistic.Core.csproj",
+        "projectName": "SugarStatistic.Core",
+        "projectPath": "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Core/SugarStatistic.Core.csproj",
+        "packagesPath": "/Users/maxm/.nuget/packages/",
+        "outputPath": "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Core/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/Users/maxm/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Data/SugarStatistic.Data.csproj": {
+                "projectPath": "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Data/SugarStatistic.Data.csproj"
+              },
+              "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Models/SugarStatistic.Models.csproj": {
+                "projectPath": "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Models/SugarStatistic.Models.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/9.0.300/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
     "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Data/SugarStatistic.Data.csproj": {
       "version": "1.0.0",
       "restore": {
@@ -250,6 +315,9 @@
           "net9.0": {
             "targetAlias": "net9.0",
             "projectReferences": {
+              "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Core/SugarStatistic.Core.csproj": {
+                "projectPath": "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Core/SugarStatistic.Core.csproj"
+              },
               "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Data/SugarStatistic.Data.csproj": {
                 "projectPath": "/Users/maxm/RiderProjects/SugarStatistic/src/SugarStatistic.Data/SugarStatistic.Data.csproj"
               },
@@ -289,6 +357,10 @@
               "suppressParent": "All",
               "target": "Package",
               "version": "[9.0.5, )"
+            },
+            "Swashbuckle.AspNetCore": {
+              "target": "Package",
+              "version": "[8.1.4, )"
             }
           },
           "imports": [

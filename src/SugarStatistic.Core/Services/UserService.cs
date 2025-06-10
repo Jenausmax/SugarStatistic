@@ -1,6 +1,19 @@
+using Microsoft.EntityFrameworkCore;
+using SugarStatistic.Data;
+using SugarStatistic.Models.Interfaces;
+using SugarStatistic.Models.Models;
+
 namespace SugarStatistic.Core.Services;
 
-public class UserService
+public class UserService(SugarStatisticContext context) : IUserService
 {
-    
+    public async Task<User?> LoginAsync(string username, string password)
+    {
+        return await context
+            .Users
+            .FirstOrDefaultAsync(us => 
+                us.Email == username && 
+                us.Password == password &&
+                us.IsDeleted == false);
+    }
 }

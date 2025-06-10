@@ -14,6 +14,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\SugarStatistic.Core\SugarStatistic.Core.csproj" />
       <ProjectReference Include="..\SugarStatistic.Data\SugarStatistic.Data.csproj" />
       <ProjectReference Include="..\SugarStatistic.Migration\SugarStatistic.Migration.csproj" />
     </ItemGroup>
@@ -28,6 +29,7 @@
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
+      <PackageReference Include="Swashbuckle.AspNetCore" Version="8.1.4" />
     </ItemGroup>
 
 </Project>
