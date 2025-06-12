@@ -7,13 +7,13 @@ namespace SugarStatistic.Core.Services;
 
 public class UserService(SugarStatisticContext context) : IUserService
 {
-    public async Task<User?> LoginAsync(string username, string password)
+    public async Task<User?> LoginAsync(string username, string password, CancellationToken cancellationToken)
     {
         return await context
             .Users
             .FirstOrDefaultAsync(us => 
                 us.Email == username && 
                 us.Password == password &&
-                us.IsDeleted == false);
+                us.IsDeleted == false, cancellationToken: cancellationToken);
     }
 }

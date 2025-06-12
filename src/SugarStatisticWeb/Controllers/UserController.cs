@@ -16,7 +16,7 @@ public class UserController(IUserService userService) : ControllerBase
     [Route("/login")]
     public async Task<IActionResult> Login(string username, string password)
     {
-        var user = await userService.LoginAsync(username, password);
+        var user = await userService.LoginAsync(username, password, CancellationToken.None);
         
         if(user == null) return Unauthorized();
         

@@ -1,32 +1,27 @@
 using Microsoft.EntityFrameworkCore;
 using SugarStatistic.Data;
+using SugarStatistic.Models.Interfaces;
 using SugarStatistic.Models.Models;
 
 namespace SugarStatistic.Core.Services;
 
-public class SugarMeasurementService
+public class SugarMeasurementService(SugarStatisticContext dbContext) : ISugarMeasurementService
 {
-    private readonly SugarStatisticContext _db;
-
-    public SugarMeasurementService(SugarStatisticContext db)
+    public async Task<List<SugarMeasurement>> GetAsync(CancellationToken cancellationToken)
     {
-        _db = db;
+        return await dbContext.SugarMeasurements.ToListAsync(cancellationToken: cancellationToken);
     }
 
-    public async Task<List<SugarMeasurement>> GetAsync()
+    public async Task<SugarMeasurement?> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
-        return await _db.SugarMeasurements.ToListAsync();
+        return await dbContext.SugarMeasurements
+            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken: cancellationToken);
     }
 
-    public async Task<SugarMeasurement?> GetByIdAsync(int id)
+    public async Task<int> CreateAsync(SugarMeasurement entity, CancellationToken cancellationToken)
     {
-        return await _db.SugarMeasurements
-            .FirstOrDefaultAsync(s => s.Id == id);
-    }
-
-    public async Task<int> CreateAsync(SugarMeasurement entity)
-    {
-        var sugarMeasurement = await _db.SugarMeasurements.AddAsync(entity);
+        var sugarMeasurement = await dbContext
+            .SugarMeasurements.AddAsync(entity, cancellationToken);
         return sugarMeasurement.Entity.Id;
     }
 }
