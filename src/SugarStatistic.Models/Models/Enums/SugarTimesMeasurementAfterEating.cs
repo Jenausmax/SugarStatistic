@@ -1,4 +1,4 @@
-namespace SugarStatistic.Models.Models;
+namespace SugarStatistic.Models.Models.Enums;
 
 /// <summary>
 /// Когда было измерение сахара после еды.

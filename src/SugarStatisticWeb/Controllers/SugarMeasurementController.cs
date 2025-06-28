@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using SugarStatistic.Models.DTO;
 
 namespace SugarStatisticWeb.Controllers;
 
@@ -6,5 +7,8 @@ namespace SugarStatisticWeb.Controllers;
 [ApiController]
 public class SugarMeasurementController 
 {
-    
+    public Task<IActionResult> Create(SugarMeasurementDto sugarMeasurementDto)
+    {
+        throw new NotImplementedException();
+    }
 }

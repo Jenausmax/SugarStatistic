@@ -1,3 +1,5 @@
+using SugarStatistic.Models.Models.Enums;
+
 namespace SugarStatistic.Models.Models;
 
 /// <summary>
