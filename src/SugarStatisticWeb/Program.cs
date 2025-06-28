@@ -37,7 +37,7 @@ public class Program
             });
         });
 
-    var app = builder.Build();
+        var app = builder.Build();
 
         app.UseAuthentication();
         app.UseAuthorization();
