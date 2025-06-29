@@ -4,9 +4,9 @@ using SugarStatistic.Models.Models.Enums;
 namespace SugarStatistic.Models.DTO;
 
 /// <summary>
-/// Dto <see cref="SugarMeasurement"/>
+/// Dto <see cref="SugarMeasurement"/>.
 /// </summary>
-public record SugarMeasurementDto(
+public record SugarMeasurementDto(int? Id,
     DateTime DateTime,
     string? Description,
     int UserId,

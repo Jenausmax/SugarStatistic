@@ -3,7 +3,7 @@ using SugarStatistic.Models.Interfaces;
 namespace SugarStatistic.Models.Models;
 
 /// <summary>
-/// Юзер.
+/// Пользователь.
 /// </summary>
 public class User : Entity
 {

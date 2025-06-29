@@ -5,6 +5,7 @@ using Microsoft.OpenApi.Models;
 using SugarStatistic.Core.Services;
 using SugarStatistic.Data;
 using SugarStatistic.Models.Interfaces;
+using SugarStatisticWeb.Extensions;
 
 namespace SugarStatisticWeb;
 
@@ -15,11 +16,8 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
         
         builder.Services.AddScoped<IUserService, UserService>();
-
-        var connectionString = builder.Configuration.GetConnectionString("Postgres");
-        builder.Services.AddDbContext<SugarStatisticContext>(
-            options => options.UseNpgsql(connectionString,
-                optionsBuilder => optionsBuilder.MigrationsAssembly("SugarStatistic.Migration")));
+        
+        builder.Services.AddDb(builder.Configuration);
 
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options => options.LoginPath = "/login");
@@ -36,6 +34,8 @@ public class Program
                 Description = "An ASP.NET Core Web API for managing SugarStatistic items",
             });
         });
+
+        builder.Services.AddMapper();
 
         var app = builder.Build();
 
