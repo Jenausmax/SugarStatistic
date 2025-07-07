@@ -1,12 +1,12 @@
-using SugarStatistic.Models.Models;
+using SugarStatistic.Models.DTO;
 
 namespace SugarStatistic.Models.Interfaces;
 
 public interface IPressureMeasurementService
 {
-    Task<List<PressureMeasurement>> GetAsync(CancellationToken cancellationToken);
+    Task<List<PressureMeasurementDto>> GetAsync(CancellationToken cancellationToken);
 
-    Task<PressureMeasurement?> GetByIdAsync(int id, CancellationToken cancellationToken);
+    Task<PressureMeasurementDto?> GetByIdAsync(int id, CancellationToken cancellationToken);
 
-    Task<int> CreateAsync(PressureMeasurement entity, CancellationToken cancellationToken);
+    Task<int> CreateAsync(PressureMeasurementDto pressureMeasurementDto, CancellationToken cancellationToken);
 }

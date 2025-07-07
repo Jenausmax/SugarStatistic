@@ -1,28 +1,46 @@
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using SugarStatistic.Data;
+using SugarStatistic.Models.DTO;
 using SugarStatistic.Models.Interfaces;
 using SugarStatistic.Models.Models;
 
 namespace SugarStatistic.Core.Services;
 
-
-public class PressureMeasurementService(SugarStatisticContext dbContext) : IPressureMeasurementService
+public class PressureMeasurementService(IMapper mapper, SugarStatisticContext dbContext) : IPressureMeasurementService
 {
-    public async Task<List<PressureMeasurement>> GetAsync(CancellationToken cancellationToken)
+    public async Task<List<PressureMeasurementDto>> GetAsync(CancellationToken cancellationToken)
     {
-        return await dbContext.PressureMeasurements.ToListAsync(cancellationToken: cancellationToken);
+        var measurements = await dbContext.PressureMeasurements
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+
+        if (!measurements.Any()) return new List<PressureMeasurementDto>();
+        
+        var pressureMeasurementDtos = new List<PressureMeasurementDto>();
+        foreach (var measurement in measurements)
+        {
+            pressureMeasurementDtos.Add(mapper.Map<PressureMeasurementDto>(measurement));
+        }
+        
+        return pressureMeasurementDtos;
     }
 
-    public async Task<PressureMeasurement?> GetByIdAsync(int id, CancellationToken cancellationToken)
+    public async Task<PressureMeasurementDto?> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
-        return await dbContext.PressureMeasurements
+        var measurement = await dbContext.PressureMeasurements
             .FirstOrDefaultAsync(s => s.Id == id, cancellationToken: cancellationToken);
+        
+        if (measurement == null) return null;
+        
+        return mapper.Map<PressureMeasurementDto>(measurement);
     }
 
-    public async Task<int> CreateAsync(PressureMeasurement entity, CancellationToken cancellationToken)
+    public async Task<int> CreateAsync(PressureMeasurementDto pressureMeasurementDto, CancellationToken cancellationToken)
     {
         var sugarMeasurement = await dbContext
-            .PressureMeasurements.AddAsync(entity, cancellationToken);
+            .PressureMeasurements.AddAsync(mapper.Map<PressureMeasurement>(pressureMeasurementDto), cancellationToken);
+        
         return sugarMeasurement.Entity.Id;
     }
 }
