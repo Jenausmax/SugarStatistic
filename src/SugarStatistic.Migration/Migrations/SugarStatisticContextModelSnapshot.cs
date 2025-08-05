@@ -105,7 +105,6 @@ namespace SugarStatistic.Migration.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Email")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<bool>("IsDeleted")
@@ -115,12 +114,13 @@ namespace SugarStatistic.Migration.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Password")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Salt")
-                        .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<long?>("TelegramId")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 

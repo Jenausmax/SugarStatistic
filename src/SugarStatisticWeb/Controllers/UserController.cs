@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SugarStatistic.Models.Interfaces;
+using SugarStatistic.Models.Models;
 
 namespace SugarStatisticWeb.Controllers;
 
@@ -13,7 +14,7 @@ public class UserController(IUserService userService) : ControllerBase
 {
     [HttpPost]
     [AllowAnonymous]
-    [Route("/login")]
+    [Route("login")]
     public async Task<IActionResult> Login(string username, string password)
     {
         var user = await userService.LoginAsync(username, password, CancellationToken.None);
@@ -31,10 +32,19 @@ public class UserController(IUserService userService) : ControllerBase
 
     [HttpGet]
     [Authorize]
-    [Route("/logout")]
+    [Route("logout")]
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return Redirect("/login");
+    }
+    
+    [HttpPost]
+    [Route("register")]
+    public async Task<IActionResult> Register(long telegramId, string? username, string? password)
+    {
+        var userId = await userService.CreateAsync(telegramId, username, password, CancellationToken.None);
+        
+        return Ok(userId);
     }
 }

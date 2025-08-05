@@ -1,7 +1,9 @@
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using SugarStatistic.Core.Profiles;
+using SugarStatistic.Core.Services;
 using SugarStatistic.Data;
+using SugarStatistic.Models.Interfaces;
 
 namespace SugarStatisticWeb.Extensions;
 
@@ -29,6 +31,12 @@ public static class ServiceExtensions
         services.AddDbContext<SugarStatisticContext>(
             options => options.UseNpgsql(configuration.GetConnectionString("Postgres"),
                 optionsBuilder => optionsBuilder.MigrationsAssembly("SugarStatistic.Migration")));
+    }
+
+    public static void AddServices(this IServiceCollection services)
+    {
+        services.AddScoped<IPressureMeasurementService, PressureMeasurementService>();
+        services.AddScoped<ISugarMeasurementService, SugarMeasurementService>();
     }
 
     private static void AddProfile(this IMapperConfigurationExpression config)

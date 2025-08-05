@@ -12,7 +12,7 @@ using SugarStatistic.Data;
 namespace SugarStatistic.Migration.Migrations
 {
     [DbContext(typeof(SugarStatisticContext))]
-    [Migration("20250607201230_initial")]
+    [Migration("20250804174025_initial")]
     partial class initial
     {
         /// <inheritdoc />
@@ -108,7 +108,6 @@ namespace SugarStatistic.Migration.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Email")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<bool>("IsDeleted")
@@ -118,12 +117,13 @@ namespace SugarStatistic.Migration.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Password")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Salt")
-                        .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<long?>("TelegramId")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 

@@ -13,8 +13,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
     {
         builder.ToTable("User");
         builder.HasKey(x => x.Id);
-        builder.Property(x => x.Email).IsRequired();
-        builder.Property(x => x.Password).IsRequired();
+        builder.Property(x => x.Email);
+        builder.Property(x => x.Password);
+        builder.Property(x => x.TelegramId);
         builder.Property(x => x.Salt);
         builder.Property(x => x.IsDeleted).HasDefaultValue(false);
         builder.Property(x => x.LastUpdate);

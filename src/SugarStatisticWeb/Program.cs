@@ -17,6 +17,7 @@ public class Program
         
         builder.Services.AddScoped<IUserService, UserService>();
         
+        builder.Services.AddServices();
         builder.Services.AddDb(builder.Configuration);
 
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

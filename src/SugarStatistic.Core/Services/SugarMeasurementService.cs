@@ -36,6 +36,7 @@ public class SugarMeasurementService(IMapper mapper, SugarStatisticContext dbCon
     {
         var sugarMeasurement = await dbContext
             .SugarMeasurements.AddAsync(mapper.Map<SugarMeasurement>(measurementDto), cancellationToken);
+        await  dbContext.SaveChangesAsync(cancellationToken);
         
         return sugarMeasurement.Entity.Id;
     }

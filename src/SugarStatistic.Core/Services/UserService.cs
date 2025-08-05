@@ -16,4 +16,22 @@ public class UserService(SugarStatisticContext context) : IUserService
                 us.Password == password &&
                 us.IsDeleted == false, cancellationToken: cancellationToken);
     }
+
+    public async Task<int> CreateAsync(long telegramId, 
+        string? email,
+        string? password,
+        CancellationToken cancellationToken)
+    {
+        var user = await context.Users.AddAsync(new User()
+        {
+            TelegramId = telegramId,
+            IsDeleted = false,
+            Email = email,
+            Password = password
+        }, cancellationToken);
+        
+        await context.SaveChangesAsync(cancellationToken);
+        
+        return user.Entity.Id;
+    }
 }

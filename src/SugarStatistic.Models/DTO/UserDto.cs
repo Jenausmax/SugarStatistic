@@ -6,6 +6,7 @@ namespace SugarStatistic.Models.DTO;
 /// Dto <see cref="User"/>.
 /// </summary>
 /// <param name="Id">Идентификатор.</param>
+/// <param name="TelegramId">Id телеграмм пользователя.</param>
 /// <param name="Email">Почта.</param>
 /// <param name="Password">Пароль.</param>
-public record UserDto(int Id, string Email, string Password);
+public record UserDto(int Id, long? TelegramId, string? Email, string? Password);

@@ -40,6 +40,7 @@ public class PressureMeasurementService(IMapper mapper, SugarStatisticContext db
     {
         var sugarMeasurement = await dbContext
             .PressureMeasurements.AddAsync(mapper.Map<PressureMeasurement>(pressureMeasurementDto), cancellationToken);
+        await  dbContext.SaveChangesAsync(cancellationToken);
         
         return sugarMeasurement.Entity.Id;
     }

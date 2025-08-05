@@ -22,4 +22,18 @@ public class SugarStatisticContext : DbContext
         modelBuilder.ApplyConfiguration(new SugarMeasurementConfiguration());
         base.OnModelCreating(modelBuilder);
     }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken)
+    {
+        var entities = ChangeTracker.Entries<Entity>()
+            .Where(e => e.State == EntityState.Added || e.State == EntityState.Modified)
+            .ToList();
+
+        foreach (var entity in entities)
+        {
+            entity.Entity.LastUpdate = DateTime.UtcNow;
+        }
+        
+        return base.SaveChangesAsync(cancellationToken);
+    }
 }
