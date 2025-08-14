@@ -1,3 +1,4 @@
+using System.Globalization;
 using AutoMapper;
 using SugarStatistic.Models.DTO;
 using SugarStatistic.Models.Models;
@@ -21,7 +22,10 @@ public class SugarMeasurementProfile : Profile
 
         CreateMap<SugarMeasurementDto, SugarMeasurement>()
             .ForMember(dest => dest.Value, opt => opt.MapFrom(src => src.Value))
-            .ForMember(dest => dest.DateTime, opt => opt.MapFrom(src => src.DateTime))
+            .ForMember(dest => dest.DateTime, opt => opt.MapFrom(src => DateTimeOffset.Parse(src.DateTime.ToString(CultureInfo.InvariantCulture),
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.RoundtripKind)
+                    .ToUniversalTime().UtcDateTime))
             .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
             .ForMember(dest => dest.UserId, opt => opt.MapFrom(src => src.UserId))
             .ForMember(dest => dest.TimesAfterEating, opt => opt.MapFrom(src => src.TimesAfterEating))
