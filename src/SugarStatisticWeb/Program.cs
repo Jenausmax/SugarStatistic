@@ -15,8 +15,6 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
         
-        builder.Services.AddScoped<IUserService, UserService>();
-        
         builder.Services.AddServices();
         builder.Services.AddDb(builder.Configuration);
 

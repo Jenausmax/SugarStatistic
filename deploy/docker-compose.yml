@@ -1,0 +1,26 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:latest
+    container_name: sugarstat-db
+    environment:
+      POSTGRES_DB: sugarstatistic
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - ~/docker-volumes/postgres:/var/lib/postgresql/data
+
+  sugarstat:
+    image: jenausmax/sugarstat:0.0.1
+    container_name: sugarstat-app
+    restart: unless-stopped
+    depends_on:
+      - postgres                      # запустить после базы
+    environment:
+      ConnectionStrings__Postgres: Server=host.docker.internal;Port=5432;User Id=postgres;Password=postgres;Database=sugarstatistic;Timeout=150;CommandTimeout=200;Pooling=true
+      ASPNETCORE_ENVIRONMENT: Release   # если нужно
+      # Если приложение использует другие переменные, добавьте их здесь
+    ports:
+      - "8080:8080"

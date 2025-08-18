@@ -37,6 +37,7 @@ public static class ServiceExtensions
     {
         services.AddScoped<IPressureMeasurementService, PressureMeasurementService>();
         services.AddScoped<ISugarMeasurementService, SugarMeasurementService>();
+        services.AddScoped<IUserService, UserService>();
     }
 
     private static void AddProfile(this IMapperConfigurationExpression config)
