@@ -3,6 +3,9 @@ services:
   postgres:
     image: postgres:latest
     container_name: sugarstat-db
+    networks:
+      sugarnet:
+        ipv4_address: 172.18.0.2
     environment:
       POSTGRES_DB: sugarstatistic
       POSTGRES_USER: postgres
@@ -16,11 +19,21 @@ services:
     image: jenausmax/sugarstat:0.0.1
     container_name: sugarstat-app
     restart: unless-stopped
+    networks:
+      sugarnet:
+        ipv4_address: 172.18.0.3
     depends_on:
       - postgres                      # запустить после базы
     environment:
-      ConnectionStrings__Postgres: Server=host.docker.internal;Port=5432;User Id=postgres;Password=postgres;Database=sugarstatistic;Timeout=150;CommandTimeout=200;Pooling=true
-      ASPNETCORE_ENVIRONMENT: Release   # если нужно
-      # Если приложение использует другие переменные, добавьте их здесь
+      ConnectionStrings__Postgres: Server=172.18.0.2;Port=5432;User Id=postgres;Password=postgres;Database=sugarstatistic;Timeout=150;CommandTimeout=200;Pooling=true
+      ASPNETCORE_ENVIRONMENT: Release
     ports:
-      - "8080:8080"
+      - "8085:8080"
+
+networks:
+  sugarnet:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.18.0.0/16
