@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using SugarStatistic.Core.Services;
 using SugarStatistic.Models.DTO;
 using SugarStatistic.Models.Interfaces;
 
@@ -19,7 +18,7 @@ public class SugarMeasurementController(
     {
         return Ok(await sugarMeasurementService.GetAsync(CancellationToken.None));
     }
-    
+
     [HttpPost]
     [Route("Create")]
     [ProducesResponseType(StatusCodes.Status200OK)]

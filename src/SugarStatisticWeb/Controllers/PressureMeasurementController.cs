@@ -18,7 +18,7 @@ public class PressureMeasurementController(
     {
         return Ok(await pressureMeasurementService.GetAsync(CancellationToken.None));
     }
-    
+
     [HttpPost]
     [Route("Create")]
     [ProducesResponseType(StatusCodes.Status200OK)]

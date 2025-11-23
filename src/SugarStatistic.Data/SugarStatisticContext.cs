@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Migrations;
 using SugarStatistic.Data.Configurations;
 using SugarStatistic.Models.Models;
 
@@ -10,6 +11,7 @@ public class SugarStatisticContext : DbContext
         : base(options)
     {
         Database.EnsureCreated();
+        Database.MigrateAsync();
     }
     
     public DbSet<PressureMeasurement> PressureMeasurements { get; set; } = null!;
