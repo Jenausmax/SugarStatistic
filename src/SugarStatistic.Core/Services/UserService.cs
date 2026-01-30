@@ -5,7 +5,7 @@ using SugarStatistic.Models.Models;
 
 namespace SugarStatistic.Core.Services;
 
-public class UserService(SugarStatisticContext context) : IUserService
+public class UserService(SugarStatisticContextBase context) : IUserService
 {
     public async Task<User?> LoginAsync(string username, string password, CancellationToken cancellationToken)
     {

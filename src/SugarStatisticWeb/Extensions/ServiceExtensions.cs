@@ -24,13 +24,39 @@ public static class ServiceExtensions
     }
 
     /// <summary>
-    /// Настройка контекста базы данных.
+    /// Настройка контекста базы данных с выбором провайдера (PostgreSQL или SQLite).
     /// </summary>
     public static void AddDb(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<SugarStatisticContext>(
-            options => options.UseNpgsql(configuration.GetConnectionString("Postgres"),
-                optionsBuilder => optionsBuilder.MigrationsAssembly("SugarStatistic.Migration")));
+        var useSqlite = configuration.GetValue<bool>("UseSqlite");
+
+        if (useSqlite)
+        {
+            // Регистрация SQLite
+            var sqlitePath = configuration.GetValue<string>("Sqlite:DbPath") ?? "db/app.db";
+
+            // Создаем директорию для базы данных, если она не существует
+            var directory = Path.GetDirectoryName(sqlitePath);
+            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            // Регистрируем базовый класс с SQLite реализацией для использования в сервисах
+            services.AddDbContext<SugarStatisticContextBase, SugarStatisticSqliteContext>(options =>
+                options.UseSqlite(
+                    $"Data Source={sqlitePath}",
+                    optionsBuilder => optionsBuilder.MigrationsAssembly("SugarStatistic.Migration.Sqlite")));
+        }
+        else
+        {
+            // Регистрация PostgreSQL
+            // Регистрируем базовый класс с PostgreSQL реализацией для использования в сервисах
+            services.AddDbContext<SugarStatisticContextBase, SugarStatisticContext>(options =>
+                options.UseNpgsql(
+                    configuration.GetConnectionString("Postgres"),
+                    optionsBuilder => optionsBuilder.MigrationsAssembly("SugarStatistic.Migration")));
+        }
     }
 
     public static void AddServices(this IServiceCollection services)

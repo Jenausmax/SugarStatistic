@@ -7,7 +7,7 @@ using SugarStatistic.Models.Models;
 
 namespace SugarStatistic.Core.Services;
 
-public class PressureMeasurementService(IMapper mapper, SugarStatisticContext dbContext) : IPressureMeasurementService
+public class PressureMeasurementService(IMapper mapper, SugarStatisticContextBase dbContext) : IPressureMeasurementService
 {
     public async Task<List<PressureMeasurementDto>> GetAsync(CancellationToken cancellationToken)
     {
