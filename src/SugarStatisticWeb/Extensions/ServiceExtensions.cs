@@ -1,5 +1,7 @@
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using SugarStatistic.Core.Profiles;
 using SugarStatistic.Core.Services;
 using SugarStatistic.Data;
@@ -50,8 +52,8 @@ public static class ServiceExtensions
         }
         else
         {
-            // Регистрация PostgreSQL
-            // Регистрируем базовый класс с PostgreSQL реализацией для использования в сервисах
+            // Регистрация PostgresSQL
+            // Регистрируем базовый класс с PostgresSQL реализацией для использования в сервисах
             services.AddDbContext<SugarStatisticContextBase, SugarStatisticContext>(options =>
                 options.UseNpgsql(
                     configuration.GetConnectionString("Postgres"),
@@ -65,7 +67,66 @@ public static class ServiceExtensions
         services.AddScoped<ISugarMeasurementService, SugarMeasurementService>();
         services.AddScoped<IUserService, UserService>();
     }
+    
+    public static void AddOpenTelemetry(WebApplicationBuilder builder)
+    {
+        var telemetryConfig = builder.Configuration.GetSection("Telemetry");
+        var enabled = telemetryConfig.GetValue<bool>("Enabled");
 
+        if (!enabled)
+            return;
+
+        var serviceName = telemetryConfig.GetValue<string>("ServiceName") ?? "sugar-statistic-api";
+        var serviceVersion = telemetryConfig.GetValue<string>("ServiceVersion") ?? "1.0.0";
+        var otlpEndpoint = telemetryConfig.GetValue<string>("OtlpEndpoint");
+        var consoleExporterEnabled = telemetryConfig.GetValue<bool>("ConsoleExporterEnabled");
+
+        builder.Services.AddOpenTelemetry()
+            .ConfigureResource(resourceBuilder =>
+            {
+                resourceBuilder.AddService(serviceName, serviceVersion: serviceVersion);
+            })
+            .WithTracing(traceBuilder =>
+            {
+                traceBuilder
+                    .AddAspNetCoreInstrumentation(options =>
+                    {
+                        options.RecordException = true;
+                        options.EnrichWithHttpRequest = (activity, request) =>
+                        {
+                            activity.SetTag("user.agent", request.Headers.UserAgent.ToString());
+                        };
+                        options.EnrichWithHttpResponse = (activity, response) =>
+                        {
+                            activity.SetTag("response.status_code", response.StatusCode);
+                        };
+                    })
+                    .AddHttpClientInstrumentation(options =>
+                    {
+                        options.RecordException = true;
+                        options.EnrichWithHttpWebRequest = (activity, request) =>
+                        {
+                            activity.SetTag("http.request.method", request.Method);
+                        };
+                    })
+                    .AddSource("Microsoft.EntityFrameworkCore")
+                    .AddSource("SugarStatistic");
+
+                if (!string.IsNullOrEmpty(otlpEndpoint))
+                {
+                    traceBuilder.AddOtlpExporter(otlpOptions =>
+                    {
+                        otlpOptions.Endpoint = new Uri(otlpEndpoint);
+                    });
+                }
+
+                if (consoleExporterEnabled)
+                {
+                    traceBuilder.AddConsoleExporter();
+                }
+            });
+    }
+    
     private static void AddProfile(this IMapperConfigurationExpression config)
     {
         config.AddProfile<SugarMeasurementProfile>();

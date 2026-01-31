@@ -1,0 +1,61 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 1s
+    send_batch_size: 1024
+
+exporters:
+  # Логирование в консоль для отладки
+  debug:
+    verbosity: detailed
+
+  # Экспорт в Prometheus (метрики)
+  prometheusremotewrite:
+    endpoint: http://prometheus:9090/api/v1/write
+    tls:
+      insecure: true
+    # Раскомментируйте, если используете Prometheus
+    # sending_queue:
+    #   queue_size: 10000
+
+  # Экспорт в Jaeger (трейсы)
+  otlp/tempo:
+    endpoint: http://tempo:4317
+    tls:
+      insecure: true
+    # Раскомментируйте, если используете Grafana Tempo
+    # insecure: true
+
+  # Экспорт в Elasticsearch (опционально)
+  # elasticsearch:
+  #   endpoints:
+  #     - http://elasticsearch:9200
+  #   index: "sugarstat-traces"
+  #   tls:
+  #     insecure: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [logging, otlp/tempo]
+      # exporters: [logging]  # Для отладки - только консоль
+
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [logging, prometheusremotewrite]
+      # exporters: [logging]  # Для отладки - только консоль
+
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [logging]

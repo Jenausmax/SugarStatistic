@@ -17,7 +17,7 @@ namespace SugarStatistic.Migration.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.5")
+                .HasAnnotation("ProductVersion", "9.0.11")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -37,7 +37,9 @@ namespace SugarStatistic.Migration.Migrations
                         .HasColumnType("text");
 
                     b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<DateTime>("LastUpdate")
                         .HasColumnType("timestamp with time zone");
@@ -55,7 +57,7 @@ namespace SugarStatistic.Migration.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("PressureMeasurements");
+                    b.ToTable("PressureMeasurement", (string)null);
                 });
 
             modelBuilder.Entity("SugarStatistic.Models.Models.SugarMeasurement", b =>
@@ -108,7 +110,9 @@ namespace SugarStatistic.Migration.Migrations
                         .HasColumnType("text");
 
                     b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<DateTime>("LastUpdate")
                         .HasColumnType("timestamp with time zone");
@@ -124,7 +128,10 @@ namespace SugarStatistic.Migration.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users");
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("User", (string)null);
                 });
 
             modelBuilder.Entity("SugarStatistic.Models.Models.PressureMeasurement", b =>

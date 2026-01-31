@@ -1,6 +1,10 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
+using OpenTelemetry;
+using OpenTelemetry.Instrumentation.AspNetCore;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using SugarStatistic.Data;
 using SugarStatisticWeb.Extensions;
 
@@ -12,12 +16,19 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
+        // Настройка OpenTelemetry
+        ServiceExtensions.AddOpenTelemetry(builder);
+
         builder.Services.AddServices();
         builder.Services.AddDb(builder.Configuration);
 
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options => options.LoginPath = "/login");
         builder.Services.AddAuthorization();
+
+        // Добавление Health Checks
+        builder.Services.AddHealthChecks()
+            .AddDbContextCheck<SugarStatisticContextBase>();
 
         builder.Services.AddControllers();
         builder.Services.AddEndpointsApiExplorer();
@@ -44,7 +55,7 @@ public class Program
             var contextType = context.GetType().Name;
             var databaseType = contextType switch
             {
-                nameof(SugarStatisticContext) => "PostgreSQL",
+                nameof(SugarStatisticContext) => "PostgresSQL",
                 nameof(SugarStatisticSqliteContext) => "SQLite",
                 _ => "Unknown"
             };
@@ -56,6 +67,12 @@ public class Program
 
         app.UseAuthentication();
         app.UseAuthorization();
+
+        // Health Checks endpoints
+        app.MapHealthChecks("/health");
+        app.MapHealthChecks("/health/ready");
+        app.MapHealthChecks("/health/live");
+
         app.UseSwagger();
         app.UseSwaggerUI(swaggerUiOptions =>
         {
