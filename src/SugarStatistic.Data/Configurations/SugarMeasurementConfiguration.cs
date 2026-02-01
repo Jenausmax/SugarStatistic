@@ -19,9 +19,6 @@ public class SugarMeasurementConfiguration : IEntityTypeConfiguration<SugarMeasu
         builder.Property(x => x.IsDeleted).HasDefaultValue(false);
         builder.Property(x => x.LastUpdate);
         builder.Property(x => x.TimesAfterEating);
-        
-        builder.HasOne(x => x.User)
-            .WithMany(x => x.SugarMeasurements)
-            .HasForeignKey(x => x.UserId);
+        builder.Property(x => x.UserEmail).IsRequired().HasMaxLength(256);
     }
 }

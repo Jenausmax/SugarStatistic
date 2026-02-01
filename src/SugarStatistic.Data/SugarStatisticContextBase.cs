@@ -21,9 +21,6 @@ public abstract class SugarStatisticContextBase : DbContext, ISugarStatisticCont
     /// <inheritdoc />
     public DbSet<SugarMeasurement> SugarMeasurements { get; set; } = null!;
 
-    /// <inheritdoc />
-    public DbSet<User> Users { get; set; } = null!;
-
     /// <summary>
     /// Настройка модели базы данных.
     /// </summary>
@@ -32,7 +29,6 @@ public abstract class SugarStatisticContextBase : DbContext, ISugarStatisticCont
         // Применяем конфигурации всех сущностей
         modelBuilder.ApplyConfiguration(new SugarMeasurementConfiguration());
         modelBuilder.ApplyConfiguration(new PressureMeasurementConfiguration());
-        modelBuilder.ApplyConfiguration(new UserConfiguration());
 
         base.OnModelCreating(modelBuilder);
     }

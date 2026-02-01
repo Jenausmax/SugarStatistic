@@ -16,7 +16,7 @@ public class SugarMeasurementProfile : Profile
             .ForMember(dest => dest.Value, opt => opt.MapFrom(src => src.Value))
             .ForMember(dest => dest.DateTime, opt => opt.MapFrom(src => src.DateTime))
             .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
-            .ForMember(dest => dest.UserId, opt => opt.MapFrom(src => src.UserId))
+            .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.UserEmail))
             .ForMember(dest => dest.TimesAfterEating, opt => opt.MapFrom(src => src.TimesAfterEating))
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id));
 
@@ -27,7 +27,7 @@ public class SugarMeasurementProfile : Profile
                 DateTimeStyles.RoundtripKind)
                     .ToUniversalTime().UtcDateTime))
             .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
-            .ForMember(dest => dest.UserId, opt => opt.MapFrom(src => src.UserId))
+            .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.UserEmail))
             .ForMember(dest => dest.TimesAfterEating, opt => opt.MapFrom(src => src.TimesAfterEating))
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
             .ForMember(dest => dest.IsDeleted, opt => opt.Ignore())

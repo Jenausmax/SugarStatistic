@@ -19,9 +19,6 @@ public class PressureMeasurementConfiguration : IEntityTypeConfiguration<Pressur
         builder.Property(x => x.LastUpdate);
         builder.Property(x => x.LowerPressure);
         builder.Property(x => x.UpperPressure);
-        
-        builder.HasOne(x => x.User)
-            .WithMany(x => x.PressureMeasurements)
-            .HasForeignKey(x => x.UserId);
+        builder.Property(x => x.UserEmail).IsRequired().HasMaxLength(256);
     }
 }

@@ -9,6 +9,6 @@ namespace SugarStatistic.Models.DTO;
 public record SugarMeasurementDto(int? Id,
     DateTime DateTime,
     string? Description,
-    int UserId,
+    string UserEmail,
     double Value,
     SugarTimesMeasurementAfterEating? TimesAfterEating);

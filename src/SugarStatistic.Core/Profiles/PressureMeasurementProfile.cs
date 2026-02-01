@@ -14,7 +14,7 @@ public class PressureMeasurementProfile : Profile
         CreateMap<PressureMeasurement, PressureMeasurementDto>()
             .ForMember(dest => dest.DateTime, opt => opt.MapFrom(src => src.DateTime))
             .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
-            .ForMember(dest => dest.UserId, opt => opt.MapFrom(src => src.UserId))
+            .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.UserEmail))
             .ForMember(dest => dest.LowerPressure, opt => opt.MapFrom(src => src.LowerPressure))
             .ForMember(dest => dest.UpperPressure, opt => opt.MapFrom(src => src.UpperPressure))
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id));
@@ -22,7 +22,7 @@ public class PressureMeasurementProfile : Profile
         CreateMap<PressureMeasurementDto, PressureMeasurement>()
             .ForMember(dest => dest.DateTime, opt => opt.MapFrom(src => src.DateTime))
             .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
-            .ForMember(dest => dest.UserId, opt => opt.MapFrom(src => src.UserId))
+            .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.UserEmail))
             .ForMember(dest => dest.LowerPressure, opt => opt.MapFrom(src => src.LowerPressure))
             .ForMember(dest => dest.UpperPressure, opt => opt.MapFrom(src => src.UpperPressure))
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))

@@ -50,12 +50,12 @@ namespace SugarStatistic.Migration.Migrations
                     b.Property<int>("UpperPressure")
                         .HasColumnType("integer");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
+                    b.Property<string>("UserEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("UserId");
 
                     b.ToTable("PressureMeasurement", (string)null);
                 });
@@ -85,82 +85,17 @@ namespace SugarStatistic.Migration.Migrations
                     b.Property<int?>("TimesAfterEating")
                         .HasColumnType("integer");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
+                    b.Property<string>("UserEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<double>("Value")
                         .HasColumnType("double precision");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
-
                     b.ToTable("SugarMeasurement", (string)null);
-                });
-
-            modelBuilder.Entity("SugarStatistic.Models.Models.User", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Email")
-                        .HasColumnType("text");
-
-                    b.Property<bool>("IsDeleted")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
-
-                    b.Property<DateTime>("LastUpdate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Password")
-                        .HasColumnType("text");
-
-                    b.Property<string>("Salt")
-                        .HasColumnType("text");
-
-                    b.Property<long?>("TelegramId")
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Email")
-                        .IsUnique();
-
-                    b.ToTable("User", (string)null);
-                });
-
-            modelBuilder.Entity("SugarStatistic.Models.Models.PressureMeasurement", b =>
-                {
-                    b.HasOne("SugarStatistic.Models.Models.User", "User")
-                        .WithMany("PressureMeasurements")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("SugarStatistic.Models.Models.SugarMeasurement", b =>
-                {
-                    b.HasOne("SugarStatistic.Models.Models.User", "User")
-                        .WithMany("SugarMeasurements")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("SugarStatistic.Models.Models.User", b =>
-                {
-                    b.Navigation("PressureMeasurements");
-
-                    b.Navigation("SugarMeasurements");
                 });
 #pragma warning restore 612, 618
         }

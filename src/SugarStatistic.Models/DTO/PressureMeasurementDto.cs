@@ -8,6 +8,6 @@ namespace SugarStatistic.Models.DTO;
 public record PressureMeasurementDto(int? Id,
     DateTime DateTime,
     string? Description,
-    int UserId,
+    string UserEmail,
     int UpperPressure,
     int LowerPressure);

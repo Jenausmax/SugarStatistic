@@ -5,6 +5,7 @@ ASP.NET Core 9.0 Web API для отслеживания показателей 
 ## Содержание
 
 - [О приложении](#о-приложении)
+- [История изменений](#история-изменений)
 - [Архитектура](#архитектура)
 - [Технологический стек](#технологический-стек)
 - [Структура проекта](#структура-проекта)
@@ -24,16 +25,184 @@ SugarStatistic — это REST API для персонального отсле�
 
 - **Уровень сахара в крови** с возможностью указания времени измерения (до/после еды)
 - **Артериальное давление** (систолическое и диастолическое)
-- **Пользовательские аккаунты** с авторизацией через Telegram ID
+- **JWT Bearer авторизация** для защищенного доступа к API
 
 ### Основные возможности
 
-- Многопользовательская система с привязкой к Telegram
+- JWT Bearer токен авторизация для защиты API
+- Гибкая система токенов с возможностью добавления неограниченного количества клиентов
+- Разграничение записей по пользователям через UserEmail
 - Двойная поддержка баз данных: PostgreSQL (продакшн) и SQLite (разработка)
 - Автоматические миграции базы данных при запуске
 - OpenTelemetry телеметрия для мониторинга
 - Health checks для проверки работоспособности
-- Swagger документация API
+- Swagger документация API с интегрированной авторизацией
+
+---
+
+## История изменений
+
+### Версия 2.0 (Февраль 2026) — Миграция на JWT Bearer и Multi-user архитектура
+
+**Критические изменения в архитектуре:**
+
+#### 1. Удалена система пользователей
+
+**Что было удалено:**
+- Таблица `User` в базе данных
+- Модель `User.cs` и DTO `UserDto.cs`
+- Сервисы `UserService.cs` и интерфейс `IUserService.cs`
+- Контроллер `UserController.cs`
+- Конфигурация `UserConfiguration.cs`
+- Все связи между пользователями и измерениями
+
+**Причина:** Упрощение архитектуры и переход к более гибкой системе токенов
+
+#### 2. Внедрена JWT Bearer авторизация
+
+**До (Cookie Authentication):**
+```bash
+# Регистрация
+curl -X POST "/api/user/register?telegramId=123456&username=user@ex.com&password=pass"
+
+# Вход с cookies
+curl -X POST "/api/user/login?username=user@ex.com&password=pass" -c cookies.txt
+curl -X GET "/api/sugarmeasurement/getbyuser" -b cookies.txt
+```
+
+**После (JWT Bearer Tokens):**
+```bash
+# Прямой доступ с токеном
+curl -X GET "/api/SugarMeasurement/All" \
+  -H "Authorization: Bearer your-token-here"
+```
+
+**Технические изменения:**
+- Добавлен пакет `Microsoft.AspNetCore.Authentication.JwtBearer 9.0.11`
+- Обновлен `Program.cs` для использования JWT Bearer схемы
+- Настроен кастомный валидатор токенов
+- Swagger UI включает кнопку авторизации
+
+#### 3. Введена гибкая система токенов (Февраль 2026, обновлено)
+
+**Проблема:** Жестко закодированные токены в коде требовали перекомпиляции при добавлении новых клиентов.
+
+**Решение:** Динамическая система токенов через конфигурацию.
+
+**appsettings.json:**
+```json
+{
+  "ValidTokens": {
+    "mobile-app": "token-for-mobile",
+    "web-client": "token-for-web",
+    "telegram-bot": "token-for-telegram",
+    "user1": "token-for-user1",
+    "user2": "token-for-user2"
+    // Можно добавить любое количество токенов!
+  }
+}
+```
+
+**Преимущества:**
+- ✅ Добавляйте токены без изменения кода
+- ✅ Используйте переменные окружения в продакшене
+- ✅ Логирование всех попыток авторизации
+- ✅ Каждая запись имеет уникальный идентификатор
+
+#### 4. Добавлено разграничение записей по пользователям
+
+**Проблема:** После удаления таблицы User все записи были общими для всех.
+
+**Решение:** Добавлено поле `UserEmail` в базовый класс `Measurement`.
+
+**Изменения в моделях:**
+```csharp
+// Базовый класс Measurement
+public class Measurement : Entity
+{
+    public DateTime DateTime { get; set; }
+    public string? Description { get; set; }
+    public string UserEmail { get; set; } = null!;  // ← НОВОЕ
+}
+```
+
+**Новые endpoints:**
+```bash
+# Получить все измерения пользователя
+GET /api/SugarMeasurement/ByUser/{userEmail}
+GET /api/PressureMeasurement/ByUser/{userEmail}
+```
+
+**Миграции базы данных:**
+- PostgreSQL: `20260201175913_AddUserEmail.cs`
+- SQLite: `20260201180036_AddUserEmail.cs`
+
+#### 5. Исправлен OpenTelemetry Collector
+
+**Проблема:** Контейнер `otel-collector` перезапускался в цикле с ошибками:
+```
+Error: invalid configuration: service::pipelines::traces: references exporter "logging"
+```
+
+**Решение:** Обновлен `otel-collector-config.yaml`:
+```yaml
+exporters:
+  debug:  # Заменили "logging" на "debug"
+    verbosity: detailed
+
+service:
+  pipelines:
+    traces:
+      exporters: [debug]  # Только debug exporter
+```
+
+**Результат:** Контейнер работает стабильно, телеметрия корректно собирается.
+
+---
+
+### Сравнение версий
+
+| Аспект | Версия 1.x | Версия 2.0 |
+|--------|-----------|-----------|
+| **Аутентификация** | Cookie + Password | JWT Bearer Tokens |
+| **Управление пользователями** | Таблица User | Токены в конфигурации |
+| **Разграничение данных** | FK UserId | Поле UserEmail |
+| **Добавление клиента** | Регистрация | Добавить токен в config |
+| **Мульти-тенантность** | Через userId | Через UserEmail |
+| **Миграции** | RemoveUserAndUserId | + AddUserEmail |
+
+### Миграция с версии 1.x на 2.0
+
+**Шаг 1: Обновите конфигурацию**
+```json
+{
+  "ValidTokens": {
+    "mobile-app": "сгенерируйте-новый-токен",
+    "web-client": "сгенерируйте-новый-токен"
+  }
+}
+```
+
+**Шаг 2: Примените миграции**
+```bash
+# PostgreSQL
+dotnet ef database update --project ../SugarStatistic.Migration
+
+# SQLite
+dotnet ef database update --project ../SugarStatistic.Migration.Sqlite
+```
+
+**Шаг 3: Обновите клиенты**
+- Замените login/password на Bearer токен
+- Добавляйте `UserEmail` при создании измерений
+- Используйте `/ByUser/{email}` для фильтрации
+
+**Шаг 4: Пересоберите Docker образы**
+```bash
+cd src
+docker build -t sugarstat:0.0.1 -f SugarStatisticWeb/Dockerfile .
+docker build -t sugarstat-migrator:0.0.1 -f SugarStatistic.Migrator/Dockerfile .
+```
 
 ---
 
@@ -97,8 +266,8 @@ HTTP Request → Controller → Service → DbContext → Database
 - **SQLite** (Microsoft.EntityFrameworkCore.Sqlite 9.0.11) — для локальной разработки
 
 ### Безопасность и аутентификация
-- **Cookie Authentication** — авторизация на основе cookies
-- **ASP.NET Core Authorization** — управление доступом
+- **JWT Bearer Authentication** — авторизация на основе Bearer токенов (Microsoft.AspNetCore.Authentication.JwtBearer 9.0.11)
+- **ASP.NET Core Authorization** — управление доступом с атрибутами [Authorize]
 
 ### API Documentation
 - **Swashbuckle.AspNetCore 8.1.4** — генерация Swagger/OpenAPI документации
@@ -145,7 +314,6 @@ SugarStatistic/
 │   │
 │   ├── SugarStatistic.Core/             # Business Layer
 │   │   ├── Services/                    # Бизнес-логика
-│   │   │   ├── UserService.cs
 │   │   │   ├── SugarMeasurementService.cs
 │   │   │   └── PressureMeasurementService.cs
 │   │   └── Profiles/                    # AutoMapper профили
@@ -161,7 +329,6 @@ SugarStatistic/
 │   │
 │   └── SugarStatisticWeb/               # Presentation Layer (Web API)
 │       ├── Controllers/                 # API контроллеры
-│       │   ├── UserController.cs
 │       │   ├── SugarMeasurementController.cs
 │       │   └── PressureMeasurementController.cs
 │       ├── Extensions/                  # Расширения для DI
@@ -217,7 +384,7 @@ SugarStatisticWeb
    dotnet restore
    ```
 
-3. **Настройка подключения к базе данных**
+3. **Настройка подключения к базе данных и API токенов**
 
    Отредактируйте `src/SugarStatisticWeb/appsettings.Development.json`:
 
@@ -229,12 +396,22 @@ SugarStatisticWeb
      },
      "Sqlite": {
        "DbPath": "db/app.db"
+     },
+     "ValidTokens": {
+       "mobile-app": "your-mobile-app-token-here",
+       "web-client": "your-web-client-token-here",
+       "telegram-bot": "your-telegram-bot-token-here",
+       "user1": "token-for-user1",
+       "user2": "token-for-user2"
      }
    }
    ```
 
-   - Для разработки установите `"UseSqlite": true` — база будет создана в файле
-   - Для продакшн-тестирования установите `"UseSqlite": false` и используйте PostgreSQL
+   - **ValidTokens** - словарь валидных API токенов
+     - Ключ (слева) - описание/имя токена (для удобства)
+     - Значение (справа) - сам токен
+   - Вы можете добавить **любое количество токенов** без изменения кода
+   - Для продакшена используйте длинные случайные токены (минимум 32 символа)
 
 4. **Создание миграций** (при изменении моделей)
 
@@ -312,30 +489,50 @@ _logger.LogInformation("Database initialized successfully");
 
 #### Через Swagger UI
 
-Откройте `http://localhost:5000` в браузере и используйте Swagger UI.
+Откройте `http://localhost:5000` в браузере и используйте Swagger UI с кнопкой "Authorize".
 
 #### Через curl
 
-**Регистрация пользователя:**
+**Проверка здоровья API:**
 ```bash
-curl -X POST "http://localhost:5000/api/user/register?telegramId=123456&username=test@example.com&password=password123"
+curl http://localhost:5000/health
 ```
 
-**Вход:**
+**Получение всех измерений сахара (с JWT токеном):**
 ```bash
-curl -X POST "http://localhost:5000/api/user/login?username=test@example.com&password=password123" \
-  -c cookies.txt
+curl -X GET "http://localhost:5000/api/SugarMeasurement/All" \
+  -H "Authorization: Bearer your-mobile-app-token-here"
+```
+
+**Получение измерений конкретного пользователя:**
+```bash
+curl -X GET "http://localhost:5000/api/SugarMeasurement/ByUser/user@example.com" \
+  -H "Authorization: Bearer your-mobile-app-token-here"
 ```
 
 **Создание измерения сахара:**
 ```bash
-curl -X POST "http://localhost:5000/api/sugarmeasurement/create" \
+curl -X POST "http://localhost:5000/api/SugarMeasurement/Create" \
   -H "Content-Type: application/json" \
-  -b cookies.txt \
+  -H "Authorization: Bearer your-mobile-app-token-here" \
   -d '{
-    "sugarLevel": 5.5,
-    "measurementTime": "2024-01-31T12:00:00Z",
-    "afterEating": "AfterTwoHours"
+    "value": 5.5,
+    "dateTime": "2024-01-31T12:00:00Z",
+    "userEmail": "user@example.com",
+    "timesAfterEating": 2
+  }'
+```
+
+**Создание измерения давления:**
+```bash
+curl -X POST "http://localhost:5000/api/PressureMeasurement/Create" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer your-mobile-app-token-here" \
+  -d '{
+    "upperPressure": 120,
+    "lowerPressure": 80,
+    "dateTime": "2024-01-31T12:00:00Z",
+    "userEmail": "user@example.com"
   }'
 ```
 
@@ -366,10 +563,92 @@ await context.Database.MigrateAsync();
 ### Структура базы данных
 
 **Таблицы:**
-- `Users` — пользователи системы
 - `SugarMeasurements` — измерения уровня сахара
 - `PressureMeasurements` — измерения артериального давления
 - `__EFMigrationsHistory` — история применённых миграций
+
+**SugarMeasurement:**
+```sql
+Column          | Type                        | Nullable | Default
+----------------|----------------------------|----------|------------------
+Id              | integer (auto-increment)    | NO       |
+Value           | double precision            | NO       |
+TimesAfterEating| integer                     | YES      |
+DateTime        | timestamp with time zone     | NO       |
+Description     | text                        | YES      |
+UserEmail       | character varying(256)      | NO       | ''::character varying
+IsDeleted       | boolean                     | NO       | false
+LastUpdate      | timestamp with time zone     | NO       |
+```
+
+**PressureMeasurement:**
+```sql
+Column          | Type                        | Nullable | Default
+----------------|----------------------------|----------|------------------
+Id              | integer (auto-increment)    | NO       |
+UpperPressure   | integer                     | NO       |
+LowerPressure   | integer                     | NO       |
+DateTime        | timestamp with time zone     | NO       |
+Description     | text                        | YES      |
+UserEmail       | character varying(256)      | NO       | ''::character varying
+IsDeleted       | boolean                     | NO       | false
+LastUpdate      | timestamp with time zone     | NO       |
+```
+
+**Примечания:**
+- `UserEmail` используется для разграничения записей между пользователями (версия 2.0+)
+- Индексы: первичные ключи на `Id` для обеих таблиц
+- Поддержка мягкого удаления через `IsDeleted` флаг
+
+### Использование токенов
+
+**Добавление нового токена:**
+
+Просто добавьте запись в `appsettings.json`:
+
+```json
+{
+  "ValidTokens": {
+    "existing-token": "keep-existing",
+    "new-user": "new-secure-token-here"  // ← Новый токен
+  }
+}
+```
+
+После перезапуска приложения новый токен сразу начнет работать!
+
+**Примеры использования разных токенов:**
+
+```bash
+# Токен мобильного приложения
+export MOBILE_TOKEN="mobile-app-token-abc123"
+curl -H "Authorization: Bearer $MOBILE_TOKEN" \
+  http://localhost:8085/api/SugarMeasurement/All
+
+# Токен web клиента
+export WEB_TOKEN="web-client-token-xyz789"
+curl -H "Authorization: Bearer $WEB_TOKEN" \
+  http://localhost:8085/api/PressureMeasurement/All
+
+# Токен Telegram бота
+export BOT_TOKEN="telegram-bot-token-def456"
+curl -H "Authorization: Bearer $BOT_TOKEN" \
+  http://localhost:8085/api/SugarMeasurement/Create \
+  -d '{"value":6.0,"dateTime":"2024-02-01T12:00:00Z","userEmail":"bot-user@example.com"}'
+```
+
+**Генерация безопасных токенов:**
+
+```bash
+# Используя OpenSSL
+openssl rand -base64 32
+
+# Используя Python
+python3 -c "import secrets; print(secrets.token_urlsafe(32))"
+
+# Используя /dev/urandom (Linux/Mac)
+cat /dev/urandom | tr -dc 'a-zA-Z0-9' | fold -w 32 | head -n 1
+```
 
 ### Создание новых миграций
 
@@ -442,115 +721,146 @@ rm -rf ~/docker-volumes/postgres
 
 ---
 
+## История изменений
+
+### Версия 2.0 (Февраль 2026) — Миграция на JWT Bearer авторизацию
+
+**Критические изменения:**
+
+1. **Удалена система пользователей**
+   - Удалены таблица `User` и все связанные сущности
+   - Удалены контроллеры, сервисы и DTO для работы с пользователями
+   - Удалена колонка `UserId` из таблиц измерений
+
+2. **Внедрена JWT Bearer авторизация**
+   - Все API endpoints теперь требуют JWT Bearer токен
+   - Токены настраиваются в `appsettings.json` в секциях `ApiKeys` и `JwtSettings`
+   - Каждый клиент (Mobile, Web, Telegram) использует свой уникальный токен
+
+3. **Изменения в структуре проекта**
+   - Добавлен пакет `Microsoft.AspNetCore.Authentication.JwtBearer`
+   - Обновлен `Program.cs` для использования JWT вместо Cookie authentication
+   - Swagger UI теперь включает кнопку авторизации
+
+**Миграция с версии 1.x:**
+
+Если вы обновляетесь с предыдущей версии:
+1. Создайте и примените миграцию `RemoveUserAndUserId`
+2. Обновите `appsettings.json` с секциями `ApiKeys` и `JwtSettings`
+3. Обновите клиенты для использования JWT Bearer токенов вместо cookie
+4. Пересоберите Docker образы
+
+**Пример конфигурации токенов:**
+
+```json
+{
+  "ApiKeys": {
+    "MobileApp": "your-secure-mobile-token-here",
+    "WebClient": "your-secure-web-token-here",
+    "TelegramBot": "your-secure-telegram-token-here"
+  },
+  "JwtSettings": {
+    "SecretKey": "your-256-bit-secret-key-for-jwt-validation-minimum-length",
+    "Issuer": "SugarStatisticAPI",
+    "Audience": "SugarStatisticClients"
+  }
+}
+```
+
+**Использование API:**
+
+```bash
+# Раньше (Cookie):
+curl -X POST "http://localhost:5000/api/user/login?username=user@ex.com&password=pass" -c cookies.txt
+curl -X GET "http://localhost:5000/api/sugarmeasurement/getbyuser" -b cookies.txt
+
+# Теперь (JWT):
+curl -X GET "http://localhost:5000/api/SugarMeasurement/All" \
+  -H "Authorization: Bearer your-secure-mobile-token-here"
+```
+
+---
+
 ## API Эндпоинты
 
 ### Базовый URL: `http://localhost:8085` (Docker) или `http://localhost:5000` (локально)
 
-### Authentication
+### Аутентификация
 
-Все эндпоинты (кроме регистрации) требуют аутентификации.
+Все эндпоинты требуют JWT Bearer токен в заголовке `Authorization`:
 
-#### Регистрация пользователя
 ```http
-POST /api/user/register?telegramId={telegramId}&username={email}&password={password}
+Authorization: Bearer your-token-here
 ```
 
-#### Вход
-```http
-POST /api/user/login?username={email}&password={password}
-```
-
-### Users
-
-#### Получить текущего пользователя
-```http
-GET /api/user/current
-Authorization: Cookie (получается при логине)
-```
+**Health Check эндпоинты не требуют авторизации:**
+- `/health` — общий статус
+- `/health/ready` — готовность
+- `/health/live` — жизнеспособность
 
 ### Sugar Measurements
 
+#### Получить все измерения сахара
+```http
+GET /api/SugarMeasurement/All
+Authorization: Bearer {token}
+```
+
 #### Создать измерение сахара
 ```http
-POST /api/sugarmeasurement/create
+POST /api/SugarMeasurement/Create
 Content-Type: application/json
-Authorization: Cookie
+Authorization: Bearer {token}
 
 {
-  "sugarLevel": 5.5,
-  "measurementTime": "2024-01-31T12:00:00Z",
-  "afterEating": "AfterTwoHours"
+  "value": 5.5,
+  "dateTime": "2024-01-31T12:00:00Z",
+  "description": "После обеда",
+  "timesAfterEating": 2
 }
 ```
 
-`afterEating` может быть: `Empty`, `BeforeMeal`, `AfterOneHour`, `AfterTwoHours`
-
-#### Получить измерения пользователя
-```http
-GET /api/sugarmeasurement/getbyuser
-Authorization: Cookie
-```
-
-#### Обновить измерение
-```http
-PUT /api/sugarmeasurement/update/{id}
-Content-Type: application/json
-Authorization: Cookie
-
-{
-  "sugarLevel": 6.0,
-  "measurementTime": "2024-01-31T13:00:00Z",
-  "afterEating": "AfterOneHour"
-}
-```
-
-#### Удалить измерение
-```http
-DELETE /api/sugarmeasurement/delete/{id}
-Authorization: Cookie
-```
+**Параметры:**
+- `value` — уровень сахара в ммоль/л (обязательный)
+- `dateTime` — дата и время измерения в ISO 8601 (обязательный)
+- `description` — текстовое описание (опциональный)
+- `timesAfterEating` — время после еды: `0` (не указано), `1` (до еды), `2` (через 1 час), `3` (через 2 часа) (опциональный)
 
 ### Pressure Measurements
 
+#### Получить все измерения давления
+```http
+GET /api/PressureMeasurement/All
+Authorization: Bearer {token}
+```
+
 #### Создать измерение давления
 ```http
-POST /api/pressuremeasurement/create
+POST /api/PressureMeasurement/Create
 Content-Type: application/json
-Authorization: Cookie
+Authorization: Bearer {token}
 
 {
-  "systolic": 120,
-  "diastolic": 80,
-  "measurementTime": "2024-01-31T12:00:00Z",
-  "pulse": 72
+  "upperPressure": 120,
+  "lowerPressure": 80,
+  "dateTime": "2024-01-31T12:00:00Z",
+  "description": "Утреннее измерение"
 }
 ```
 
-#### Получить измерения пользователя
-```http
-GET /api/pressuremeasurement/getbyuser
-Authorization: Cookie
-```
+**Параметры:**
+- `upperPressure` — систолическое давление (обязательный)
+- `lowerPressure` — диастолическое давление (обязательный)
+- `dateTime` — дата и время измерения в ISO 8601 (обязательный)
+- `description` — текстовое описание (опциональный)
 
-#### Обновить измерение
-```http
-PUT /api/pressuremeasurement/update/{id}
-Content-Type: application/json
-Authorization: Cookie
+### Использование Swagger UI
 
-{
-  "systolic": 125,
-  "diastolic": 85,
-  "measurementTime": "2024-01-31T13:00:00Z",
-  "pulse": 75
-}
-```
-
-#### Удалить измерение
-```http
-DELETE /api/pressuremeasurement/delete/{id}
-Authorization: Cookie
-```
+1. Откройте Swagger UI: `http://localhost:8085` (Docker) или `http://localhost:5000` (локально)
+2. Нажмите кнопку **"Authorize"** (замок 🔒)
+3. Введите токен в формате: `Bearer your-token-here`
+4. Нажмите **"Authorize"** и затем **"Close"**
+5. Теперь все запросы будут содержать заголовок авторизации
 
 ---
 
@@ -645,16 +955,41 @@ Health checks проверяют:
 
 ### Безопасность
 
-1. **Переменные окружения**
-   - Никогда не коммитьте пароли в репозиторий
-   - Используйте Secrets (Docker Swarm, Kubernetes) или Vault
+1. **API Токены**
+   - Никогда не коммитьте реальные токены в репозиторий
+   - Используйте сильные случайные токены (минимум 32 символа)
+   - Храните токены в Secrets (Docker Swarm, Kubernetes, Azure Key Vault, etc.)
+   - Вы можете добавить **любое количество токенов** в секцию `ValidTokens`
    - Пример docker-compose с secrets:
      ```yaml
      services:
        sugarstat:
          environment:
            ConnectionStrings__Postgres: ${POSTGRES_CONNECTION_STRING}
+           ValidTokens__mobile-app: ${MOBILE_APP_TOKEN}
+           ValidTokens__web-client: ${WEB_CLIENT_TOKEN}
+           ValidTokens__telegram-bot: ${TELEGRAM_BOT_TOKEN}
+           ValidTokens__user1: ${USER1_TOKEN}
+           ValidTokens__user2: ${USER2_TOKEN}
      ```
+
+2. **Генерация токенов**
+   - Используйте криптографически надежный генератор случайных чисел
+   - Пример генерации токена в bash:
+     ```bash
+     openssl rand -base64 32
+     ```
+   - Или используя Python:
+     ```python
+     import secrets
+     token = secrets.token_urlsafe(32)
+     print(token)
+     ```
+
+3. **Переменные окружения**
+   - Используйте переменные окружения для конфигурации
+   - Каждому пользователю/клиенту можно назначить свой токен
+   - Регулярно ротируйте токены в продакшене
 
 2. **HTTPS**
    - В продакшене обязательно используйте HTTPS
@@ -873,6 +1208,14 @@ appsettings.Production.json   # Продакшн
   "UseSqlite": false,
   "ConnectionStrings": {
     "Postgres": "${POSTGRES_CONNECTION_STRING}"
+  },
+  "ValidTokens": {
+    "mobile-app": "${MOBILE_APP_TOKEN}",
+    "web-client": "${WEB_CLIENT_TOKEN}",
+    "telegram-bot": "${TELEGRAM_BOT_TOKEN}",
+    "admin": "${ADMIN_TOKEN}",
+    "user1": "${USER1_TOKEN}",
+    "user2": "${USER2_TOKEN}"
   },
   "Telemetry": {
     "Enabled": true,

@@ -1,10 +1,8 @@
-using Microsoft.AspNetCore.Authentication.Cookies;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
-using OpenTelemetry;
-using OpenTelemetry.Instrumentation.AspNetCore;
-using OpenTelemetry.Resources;
-using OpenTelemetry.Trace;
 using SugarStatistic.Data;
 using SugarStatisticWeb.Extensions;
 
@@ -22,8 +20,65 @@ public class Program
         builder.Services.AddServices();
         builder.Services.AddDb(builder.Configuration);
 
-        builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-            .AddCookie(options => options.LoginPath = "/login");
+        builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                // Загружаем все валидные токены из конфигурации при запуске
+                var validTokensSection = builder.Configuration.GetSection("ValidTokens");
+                var validTokens = validTokensSection.GetChildren()
+                    .ToDictionary(x => x.Key, x => x.Value);
+
+                // Логируем количество загруженных токенов
+                var logger = builder.Services.BuildServiceProvider().GetRequiredService<ILogger<Program>>();
+                logger.LogInformation("Loaded {Count} valid API tokens", validTokens.Count);
+
+                // Кастомная валидация токена - проверяем по списку ValidTokens
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var token = context.Request.Headers["Authorization"].ToString();
+                        if (!string.IsNullOrEmpty(token) && token.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                        {
+                            token = token.Substring("Bearer ".Length).Trim();
+
+                            // Проверяем, есть ли токен в списке разрешенных
+                            if (validTokens.Values.Contains(token))
+                            {
+                                // Находим описание токена для логирования
+                                var tokenName = validTokens.FirstOrDefault(x => x.Value == token).Key;
+
+                                // Токен валиден - создаем claims
+                                var claims = new List<System.Security.Claims.Claim>
+                                {
+                                    new(System.Security.Claims.ClaimTypes.NameIdentifier, tokenName),
+                                    new("token", token),
+                                    new("token_name", tokenName)
+                                };
+                                var identity = new System.Security.Claims.ClaimsIdentity(claims, JwtBearerDefaults.AuthenticationScheme);
+                                var principal = new System.Security.Claims.ClaimsPrincipal(identity);
+                                context.Principal = principal;
+                                context.Success();
+                            }
+                            else
+                            {
+                                // Токен не валиден - логируем попытку
+                                logger?.LogWarning("Invalid token attempt: {Token}", token[..Math.Min(10, token.Length)] + "...");
+                            }
+                        }
+                        
+                        return Task.CompletedTask;
+                    }
+                };
+
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = false,
+                    ValidateAudience = false,
+                    ValidateLifetime = false,
+                    ValidateIssuerSigningKey = false
+                };
+            });
         builder.Services.AddAuthorization();
 
         // Добавление Health Checks
@@ -39,6 +94,26 @@ public class Program
                 Version = "v1",
                 Title = "SugarStatistic API",
                 Description = "An ASP.NET Core Web API for managing SugarStatistic items",
+            });
+
+            options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+            {
+                Description = "JWT Authorization header. Example: \"Authorization: Bearer {token}\"",
+                Name = "Authorization",
+                In = ParameterLocation.Header,
+                Type = SecuritySchemeType.ApiKey,
+                Scheme = "Bearer"
+            });
+
+            options.AddSecurityRequirement(new OpenApiSecurityRequirement
+            {
+                {
+                    new OpenApiSecurityScheme
+                    {
+                        Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+                    },
+                    Array.Empty<string>()
+                }
             });
         });
 

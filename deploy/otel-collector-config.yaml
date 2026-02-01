@@ -46,16 +46,18 @@ service:
     traces:
       receivers: [otlp]
       processors: [batch]
-      exporters: [logging, otlp/tempo]
-      # exporters: [logging]  # Для отладки - только консоль
+      exporters: [debug]
+      # Для продакшена раскомментируйте:
+      # exporters: [debug, otlp/tempo]
 
     metrics:
       receivers: [otlp]
       processors: [batch]
-      exporters: [logging, prometheusremotewrite]
-      # exporters: [logging]  # Для отладки - только консоль
+      exporters: [debug]
+      # Для продакшена с Prometheus:
+      # exporters: [prometheusremotewrite]
 
     logs:
       receivers: [otlp]
       processors: [batch]
-      exporters: [logging]
+      exporters: [debug]

@@ -20,11 +20,6 @@ public interface ISugarStatisticContext
     DbSet<SugarMeasurement> SugarMeasurements { get; set; }
 
     /// <summary>
-    /// Таблица пользователей.
-    /// </summary>
-    DbSet<User> Users { get; set; }
-
-    /// <summary>
     /// Асинхронное сохранение изменений в базе данных.
     /// </summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

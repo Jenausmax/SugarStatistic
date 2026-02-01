@@ -14,7 +14,9 @@ public class Measurement : Entity
     /// Описание.
     /// </summary>
     public string? Description { get; set; }
-    
-    public int UserId { get; set; }
-    public User User { get; set; } = null!;
+
+    /// <summary>
+    /// Email пользователя, создавшего измерение.
+    /// </summary>
+    public string UserEmail { get; set; } = null!;
 }
