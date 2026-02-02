@@ -2,7 +2,7 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SugarStatistic.Models", "SugarStatistic.Models\SugarStatistic.Models.csproj", "{00616499-4BF8-462B-AC9B-A21260306552}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SugarStatisticWeb", "SugarStatisticWeb\SugarStatisticWeb.csproj", "{B323194F-3C0C-4086-95D7-2A2E14A7D41A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SugarStatistic.Api", "SugarStatistic.Api\SugarStatistic.Api.csproj", "{B323194F-3C0C-4086-95D7-2A2E14A7D41A}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Infrastructure", "Infrastructure", "{C89880EC-F0E0-4E53-8079-69D26E993C26}"
 EndProject

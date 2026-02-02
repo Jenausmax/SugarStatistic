@@ -200,7 +200,7 @@ dotnet ef database update --project ../SugarStatistic.Migration.Sqlite
 **Шаг 4: Пересоберите Docker образы**
 ```bash
 cd src
-docker build -t sugarstat:0.0.1 -f SugarStatisticWeb/Dockerfile .
+docker build -t sugarstat:0.0.1 -f SugarStatistic.Api/Dockerfile .
 docker build -t sugarstat-migrator:0.0.1 -f SugarStatistic.Migrator/Dockerfile .
 ```
 
@@ -213,7 +213,7 @@ docker build -t sugarstat-migrator:0.0.1 -f SugarStatistic.Migrator/Dockerfile .
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                      Presentation Layer                     │
-│                   (SugarStatisticWeb)                       │
+│                   (SugarStatistic.Api)                       │
 │                Controllers, DTO mapping, DI                 │
 └─────────────────────────────────────────────────────────────┘
                               │
@@ -327,7 +327,7 @@ SugarStatistic/
 │   ├── SugarStatistic.Migrator/         # Console мигратор для Docker
 │   │   └── Program.cs                   # Отдельное приложение для миграций
 │   │
-│   └── SugarStatisticWeb/               # Presentation Layer (Web API)
+│   └── SugarStatistic.Api/               # Presentation Layer (Web API)
 │       ├── Controllers/                 # API контроллеры
 │       │   ├── SugarMeasurementController.cs
 │       │   └── PressureMeasurementController.cs
@@ -348,7 +348,7 @@ SugarStatistic/
 ### Зависимости между проектами
 
 ```
-SugarStatisticWeb
+SugarStatistic.Api
     ├─→ SugarStatistic.Core
     │       ├─→ SugarStatistic.Data
     │       │       ├─→ SugarStatistic.Models
@@ -386,7 +386,7 @@ SugarStatisticWeb
 
 3. **Настройка подключения к базе данных и API токенов**
 
-   Отредактируйте `src/SugarStatisticWeb/appsettings.Development.json`:
+   Отредактируйте `src/SugarStatistic.Api/appsettings.Development.json`:
 
    ```json
    {
@@ -417,7 +417,7 @@ SugarStatisticWeb
 
    Для PostgreSQL:
    ```bash
-   cd src/SugarStatisticWeb
+   cd src/SugarStatistic.Api
    dotnet ef migrations add MigrationName --context SugarStatisticContext --project ../SugarStatistic.Migration --startup-project .
    ```
 
@@ -433,7 +433,7 @@ SugarStatisticWeb
 1. Убедитесь, что в `appsettings.Development.json` установлено `"UseSqlite": true`
 2. Запустите приложение:
    ```bash
-   cd src/SugarStatisticWeb
+   cd src/SugarStatistic.Api
    dotnet run
    ```
 3. API будет доступен на `http://localhost:5000`
@@ -455,7 +455,7 @@ SugarStatisticWeb
 
 3. Запустите приложение:
    ```bash
-   cd src/SugarStatisticWeb
+   cd src/SugarStatistic.Api
    dotnet run
    ```
 
@@ -464,7 +464,7 @@ SugarStatisticWeb
 #### Использование Rider / Visual Studio
 
 1. Откройте `SugarStatistic.sln`
-2. Установите `SugarStatisticWeb` как Startup Project
+2. Установите `SugarStatistic.Api` как Startup Project
 3. Нажмите F5 или "Debug → Start Debugging"
 
 #### Точки останова
@@ -686,7 +686,7 @@ dotnet ef migrations add AddNewField --context SugarStatisticSqliteContext \
 ```bash
 # Сборка API
 cd src
-docker build -t jenausmax/sugarstat:0.0.1 -f SugarStatisticWeb/Dockerfile .
+docker build -t jenausmax/sugarstat:0.0.1 -f SugarStatistic.Api/Dockerfile .
 
 # Сборка мигратора
 docker build -t jenausmax/sugarstat-migrator:0.0.1 -f SugarStatistic.Migrator/Dockerfile .
