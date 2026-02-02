@@ -84,6 +84,54 @@ services:
     ports:
       - "8085:8080"
 
+  # Telegram Bot
+  telegram-bot:
+    image: jenausmax/sugarstat-telegram-bot:0.0.1
+    container_name: sugarstat-telegram-bot
+    restart: unless-stopped
+    networks:
+      sugarnet:
+        ipv4_address: 172.18.0.6
+    depends_on:
+      sugarstat:
+        condition: service_started
+      otel-collector:
+        condition: service_started
+    environment:
+      # Настройки подключения к API
+      SugarStatisticApi__BaseUrl: "http://172.18.0.3:8080"
+      SugarStatisticApi__ApiToken: "your-telegram-bot-token-here"
+      SugarStatisticApi__TimeoutSeconds: "30"
+      SugarStatisticApi__RetryCount: "3"
+      SugarStatisticApi__RetryDelaySeconds: "2"
+      # Настройки бота
+      Bot__Token: "YOUR_BOT_TOKEN_HERE"
+      Bot__Mode: "Polling"
+      Bot__PollingTimeout: "30"
+      # Настройки БД (SQLite)
+      Sqlite__DbPath: "Data/sugarstatistic-telegrambot.db"
+      # Окружение
+      ASPNETCORE_ENVIRONMENT: Production
+      # Настройки телеметрии
+      Telemetry__Enabled: "true"
+      Telemetry__ServiceName: "sugar-statistic-telegram-bot"
+      Telemetry__ServiceVersion: "1.0.0"
+      Telemetry__OtlpEndpoint: "http://172.18.0.5:4317"
+      Telemetry__ConsoleExporterEnabled: "false"
+      # Логирование
+      Logging__LogLevel__Default: "Information"
+      Logging__LogLevel__Microsoft: "Warning"
+      Logging__LogLevel__Microsoft.Hosting.Lifetime: "Information"
+    volumes:
+      # Volume для хранения SQLite БД бота
+      - ~/docker-volumes/telegram-bot-data:/app/Data
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f SugarStatistic.TelegramBot.dll || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
 networks:
   sugarnet:
     driver: bridge
