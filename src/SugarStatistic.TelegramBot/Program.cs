@@ -46,9 +46,9 @@ public class Program
             builder.Configuration.GetSection(SugarStatisticApiOptions.SectionName)
         );
 
-        // Регистрация настроек Ollama
-        builder.Services.Configure<OllamaOptions>(
-            builder.Configuration.GetSection("Ollama")
+        // Регистрация настроек LLM провайдера
+        builder.Services.Configure<LlmProviderOptions>(
+            builder.Configuration.GetSection("LlmProvider")
         );
 
         // Регистрация настроек LLM парсера
@@ -85,11 +85,18 @@ public class Program
             return new TelegramBotClient(settings.Token);
         });
 
-        // Регистрация HttpClient для Ollama
-        builder.Services.AddHttpClient<OllamaClient>();
+        // Регистрация HttpClient для Ollama (используется через фабрику)
+        builder.Services.AddHttpClient();
 
         // Регистрация fallback regex парсера
         builder.Services.AddSingleton<FallbackMeasurementParser>();
+
+        // Регистрация ILlmClient через фабрику
+        builder.Services.AddSingleton<ILlmClient>(sp =>
+        {
+            var options = sp.GetRequiredService<IOptions<LlmProviderOptions>>().Value;
+            return LlmClientFactory.CreateClient(sp, options);
+        });
 
         // Регистрация сервисов LLM
         builder.Services.AddSingleton<ILlmParserService, LlmParserService>();

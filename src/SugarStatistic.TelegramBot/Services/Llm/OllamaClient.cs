@@ -9,7 +9,7 @@ namespace SugarStatistic.TelegramBot.Services.Llm;
 /// <summary>
 /// Клиент для работы с Ollama API
 /// </summary>
-public class OllamaClient
+public class OllamaClient : ILlmClient
 {
     private readonly HttpClient _httpClient;
     private readonly OllamaOptions _options;

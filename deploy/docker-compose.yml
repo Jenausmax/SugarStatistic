@@ -104,10 +104,24 @@ services:
       SugarStatisticApi__TimeoutSeconds: "30"
       SugarStatisticApi__RetryCount: "3"
       SugarStatisticApi__RetryDelaySeconds: "2"
+      # Настройки LLM провайдера
+      LlmProvider__Type: "0"  # 0 = Ollama (локальная), 1 = API (стороннее)
+      # Для Ollama (Type = 0):
+      LlmProvider__Ollama__Url: "http://172.18.0.7:11434"
+      LlmProvider__Ollama__Model: "qwen2.5:3b-instruct-q4_K_M"
+      LlmProvider__Ollama__TimeoutSeconds: "30"
+      # Для сторонних API (Type = 1):
+      # LlmProvider__Type: "1"
+      # LlmProvider__Api__BaseUrl: "https://api.polza.ai/v1"
+      # LlmProvider__Api__ApiKey: "${POLZA_API_KEY}"
+      # LlmProvider__Api__Model: "openai/gpt-4o-mini"
+      # LlmProvider__Api__TimeoutSeconds: "30"
+      # LlmProvider__Api__Temperature: "0.0"
+      # LlmProvider__Api__MaxTokens: "256"
       # Настройки LLM парсера
-      Ollama__Url: "http://172.18.0.7:11434"
-      Ollama__Model: "qwen2.5:3b-instruct-q4_K_M"
       LlmParser__Enabled: "true"
+      LlmParser__UseFallbackOnFailure: "true"
+      LlmParser__MaxRetries: "2"
       # Настройки бота
       Bot__Token: "5906396613:AAEQZB-Iu4usV7oow25rVw3x0B4O3eHaxVw"
       Bot__Mode: "Polling"

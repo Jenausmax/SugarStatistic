@@ -6,22 +6,23 @@ using SugarStatistic.TelegramBot.Configuration;
 namespace SugarStatistic.TelegramBot.Services.Llm;
 
 /// <summary>
-/// Сервис для извлечения измерений из естественного языка с помощью LLM (Ollama)
+/// Сервис для извлечения измерений из естественного языка с помощью LLM.
+/// Поддерживает как локальную Ollama, так и сторонние API (OpenAI, OpenRouter, polza.ai).
 /// </summary>
 public class LlmParserService : ILlmParserService
 {
-    private readonly OllamaClient _ollamaClient;
+    private readonly ILlmClient _llmClient;
     private readonly LlmParserOptions _options;
     private readonly ILogger<LlmParserService> _logger;
     private readonly FallbackMeasurementParser _fallbackParser;
 
     public LlmParserService(
-        OllamaClient ollamaClient,
+        ILlmClient llmClient,
         IOptions<LlmParserOptions> options,
         ILogger<LlmParserService> logger,
         FallbackMeasurementParser fallbackParser)
     {
-        _ollamaClient = ollamaClient;
+        _llmClient = llmClient;
         _options = options.Value;
         _logger = logger;
         _fallbackParser = fallbackParser;
@@ -40,7 +41,7 @@ public class LlmParserService : ILlmParserService
             {
                 _logger.LogDebug("Попытка {Attempt} извлечь измерение из текста: {Text}", attempt + 1, text);
 
-                var response = await _ollamaClient.GenerateAsync(prompt, cancellationToken);
+                var response = await _llmClient.GenerateAsync(prompt, cancellationToken);
                 var extraction = ParseLlmResponse(response, text);
 
                 if (extraction.IsSuccessful)
@@ -123,7 +124,7 @@ public class LlmParserService : ILlmParserService
     /// </summary>
     public async Task<bool> HealthCheckAsync(CancellationToken cancellationToken = default)
     {
-        return await _ollamaClient.HealthCheckAsync(cancellationToken);
+        return await _llmClient.HealthCheckAsync(cancellationToken);
     }
 
     /// <summary>
