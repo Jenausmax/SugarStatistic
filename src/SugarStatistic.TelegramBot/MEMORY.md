@@ -1064,3 +1064,41 @@ LLM Output:
   - 7 фаз разработки (14-16 часов)
   - Промпты, fallback стратегия, примеры использования
   - Добавлена секция "🤖 LLM Parser Integration Plan" в MEMORY.md
+
+### 2026-02-03 (ночь) — Внешние LLM API реализованы! 🎉
+- ✅ **Поддержка сторонних LLM API (OpenAI-совместимых)**
+  - **LlmProviderType** — enum для выбора провайдера (Ollama=0, Api=1)
+  - **ILlmClient** — unified интерфейс для Ollama и внешних API
+  - **OpenAiLikeApiClient** — клиент для OpenAI-compatible APIs
+  - **LlmClientFactory** — фабрика для создания клиентов по конфигурации
+
+- ✅ **Новые файлы конфигурации**
+  - `LlmProviderType.cs` — enum выбора провайдера
+  - `LlmProviderOptions.cs` — основные настройки провайдера
+  - `LlmApiOptions.cs` — настройки для внешних API
+  - `ILlmClient.cs` — unified интерфейс
+  - `OpenAiLikeApiClient.cs` — OpenAI-compatible API клиент
+  - `LlmClientFactory.cs` — фабрика клиентов
+
+- ✅ **Обновлённые файлы**
+  - `OllamaClient.cs` — теперь реализует ILlmClient
+  - `LlmParserService.cs` — использует ILlmClient вместо OllamaClient
+  - `Program.cs` — DI регистрация через фабрику
+  - `appsettings.json` — добавлена секция LlmProvider
+  - `docker-compose.yml` — добавлена конфигурация провайдера
+
+- ✅ **Поддерживаемые API провайдеры**
+  - OpenAI (https://api.openai.com/v1)
+  - OpenRouter (https://openrouter.ai/api/v1)
+  - Polza.ai (https://api.polza.ai/v1)
+  - Любой OpenAI-совместимый API
+
+- ✅ **Переключение между провайдерами**
+  - Через `LlmProvider__Type`: 0 = Ollama (локальная), 1 = API (стороннее)
+  -无需 изменения кода — только конфигурация
+  - Fallback на regex при недоступности LLM
+
+- 📝 **Документация**
+  - Создан файл фичи: `features/20260203-сторонние-llm-в-боте.md`
+  - Обновлён CLAUDE.md с структурой документации
+  - Создан коммит: db0e65c (планирование), 777a37d (реализация)

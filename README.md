@@ -271,6 +271,85 @@ SugarStatistic Telegram Bot — это интеллектуальный бот �
 - **Локальная инференция** — данные не покидают сервер
 - **JSON mode** — структурированный вывод данных
 
+### Выбор LLM провайдера
+
+Бот поддерживает два режима работы LLM парсера:
+
+| Режим | Тип | Описание | Преимущества |
+|-------|-----|----------|--------------|
+| **Ollama** | Локальный (Type=0) | Локальная модель на CPU | Бесплатно, приватно |
+| **API** | Внешний (Type=1) | OpenAI-совместимые API | Быстро, GPU ускорение |
+
+#### Настройка через docker-compose.yml
+
+```yaml
+telegram-bot:
+  environment:
+    # 0 = Ollama (локальная), 1 = API (стороннее)
+    LlmProvider__Type: "0"
+
+    # Для Ollama (Type = 0):
+    LlmProvider__Ollama__Url: "http://172.18.0.7:11434"
+    LlmProvider__Ollama__Model: "qwen2.5:3b-instruct-q4_K_M"
+
+    # Для сторонних API (Type = 1) — раскомментируйте:
+    # LlmProvider__Type: "1"
+    # LlmProvider__Api__BaseUrl: "https://api.polza.ai/v1"
+    # LlmProvider__Api__ApiKey: "${POLZA_API_KEY}"
+    # LlmProvider__Api__Model: "openai/gpt-4o-mini"
+```
+
+#### Поддерживаемые API провайдеры
+
+**1. Polza.ai (агрегатор)**
+```json
+{
+  "LlmProvider": {
+    "Type": 1,
+    "Api": {
+      "BaseUrl": "https://api.polza.ai/v1",
+      "Model": "openai/gpt-4o-mini"
+    }
+  }
+}
+```
+
+**2. OpenRouter**
+```json
+{
+  "LlmProvider": {
+    "Type": 1,
+    "Api": {
+      "BaseUrl": "https://openrouter.ai/api/v1",
+      "Model": "anthropic/claude-3.5-haiku"
+    }
+  }
+}
+```
+
+**3. OpenAI**
+```json
+{
+  "LlmProvider": {
+    "Type": 1,
+    "Api": {
+      "BaseUrl": "https://api.openai.com/v1",
+      "Model": "gpt-4o-mini"
+    }
+  }
+}
+```
+
+#### Переключение между провайдерами
+
+无需 изменения кода — просто измените `LlmProvider__Type` и перезапустите контейнер:
+
+```bash
+# Переключиться на внешний API
+# Измените LlmProvider__Type: "1" в docker-compose.yml
+docker-compose restart telegram-bot
+```
+
 ### Запуск бота
 
 ```bash
