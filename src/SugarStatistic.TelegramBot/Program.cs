@@ -12,6 +12,7 @@ using SugarStatistic.TelegramBot.Configuration;
 using SugarStatistic.TelegramBot.Infrastructure;
 using SugarStatistic.TelegramBot.Infrastructure.Api;
 using SugarStatistic.TelegramBot.Services;
+using SugarStatistic.TelegramBot.Services.Llm;
 
 namespace SugarStatistic.TelegramBot;
 
@@ -45,6 +46,16 @@ public class Program
             builder.Configuration.GetSection(SugarStatisticApiOptions.SectionName)
         );
 
+        // Регистрация настроек Ollama
+        builder.Services.Configure<OllamaOptions>(
+            builder.Configuration.GetSection("Ollama")
+        );
+
+        // Регистрация настроек LLM парсера
+        builder.Services.Configure<LlmParserOptions>(
+            builder.Configuration.GetSection("LlmParser")
+        );
+
         var botSettings = builder.Configuration.GetSection(BotSettings.SectionName).Get<BotSettings>();
         if (botSettings == null)
         {
@@ -73,6 +84,15 @@ public class Program
             var settings = sp.GetRequiredService<IOptions<BotSettings>>().Value;
             return new TelegramBotClient(settings.Token);
         });
+
+        // Регистрация HttpClient для Ollama
+        builder.Services.AddHttpClient<OllamaClient>();
+
+        // Регистрация fallback regex парсера
+        builder.Services.AddSingleton<FallbackMeasurementParser>();
+
+        // Регистрация сервисов LLM
+        builder.Services.AddSingleton<ILlmParserService, LlmParserService>();
 
         // Регистрация DbContext
         var sqlitePath = builder.Configuration.GetValue<string>("Sqlite:DbPath") ?? "Data/sugarstatistic-telegrambot.db";

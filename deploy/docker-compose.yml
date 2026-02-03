@@ -100,12 +100,16 @@ services:
     environment:
       # Настройки подключения к API
       SugarStatisticApi__BaseUrl: "http://172.18.0.3:8080"
-      SugarStatisticApi__ApiToken: "your-telegram-bot-token-here"
+      SugarStatisticApi__ApiToken: "test-token-1"
       SugarStatisticApi__TimeoutSeconds: "30"
       SugarStatisticApi__RetryCount: "3"
       SugarStatisticApi__RetryDelaySeconds: "2"
+      # Настройки LLM парсера
+      Ollama__Url: "http://172.18.0.7:11434"
+      Ollama__Model: "qwen2.5:3b-instruct-q4_K_M"
+      LlmParser__Enabled: "true"
       # Настройки бота
-      Bot__Token: "YOUR_BOT_TOKEN_HERE"
+      Bot__Token: "5906396613:AAEQZB-Iu4usV7oow25rVw3x0B4O3eHaxVw"
       Bot__Mode: "Polling"
       Bot__PollingTimeout: "30"
       # Настройки БД (SQLite)
@@ -131,6 +135,36 @@ services:
       timeout: 10s
       retries: 3
       start_period: 40s
+
+  # Ollama - LLM для NLP парсинга
+  ollama:
+    image: ollama/ollama:latest
+    container_name: sugarstat-ollama
+    restart: unless-stopped
+    networks:
+      sugarnet:
+        ipv4_address: 172.18.0.7
+    volumes:
+      - ~/docker-volumes/ollama-models:/root/.ollama
+    ports:
+      - "11434:11434"   # Ollama API
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_KEEP_ALIVE=30
+      # Модель будет загружена при первом запуске через pull
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 8G
+        reservations:
+          memory: 4G
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
 networks:
   sugarnet:

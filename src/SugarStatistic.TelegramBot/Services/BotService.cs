@@ -8,6 +8,8 @@ using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 using SugarStatistic.TelegramBot.Configuration;
 using SugarStatistic.TelegramBot.Infrastructure;
+using SugarStatistic.TelegramBot.Infrastructure.Api;
+using SugarStatistic.TelegramBot.Services.Llm;
 using Telegram.Bot.Polling;
 
 namespace SugarStatistic.TelegramBot.Services;
@@ -22,19 +24,31 @@ public class BotService : IBotService
     private readonly BotSettings _settings;
     private readonly IServiceProvider _serviceProvider;
     private readonly TelegramBotContext _context;
+    private readonly ILlmParserService _llmParser;
+    private readonly ISugarStatisticApi _apiClient;
+    private readonly FallbackMeasurementParser _fallbackParser;
+    private readonly LlmParserOptions _llmOptions;
 
     public BotService(
         ITelegramBotClient botClient,
         ILogger<BotService> logger,
         IOptions<BotSettings> settings,
         IServiceProvider serviceProvider,
-        TelegramBotContext context)
+        TelegramBotContext context,
+        ILlmParserService llmParser,
+        ISugarStatisticApi apiClient,
+        FallbackMeasurementParser fallbackParser,
+        IOptions<LlmParserOptions> llmOptions)
     {
         _botClient = botClient;
         _logger = logger;
         _settings = settings.Value;
         _serviceProvider = serviceProvider;
         _context = context;
+        _llmParser = llmParser;
+        _apiClient = apiClient;
+        _fallbackParser = fallbackParser;
+        _llmOptions = llmOptions.Value;
     }
 
     /// <inheritdoc/>
@@ -379,12 +393,185 @@ public class BotService : IBotService
 
     private async Task HandleRegularMessageAsync(Message message, CancellationToken cancellationToken)
     {
-        // TODO: Обработка обычных сообщений (измерения сахара, давления и т.д.)
+        var text = message.Text!.Trim();
+        _logger.LogInformation("Обработка сообщения от {UserId}: {Text}", message.From!.Id, text);
 
-        await _botClient.SendMessage(
-            chatId: message.Chat.Id,
-            text: $"💬 Получено сообщение: {message.Text}\n\nФункционал в разработке..."
-        );
+        // Получаем email пользователя
+        var user = await _context.TelegramUsers
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.TelegramId == message.From.Id, cancellationToken);
+
+        if (string.IsNullOrEmpty(user?.Email))
+        {
+            await _botClient.SendMessage(
+                chatId: message.Chat.Id,
+                text: "❌ Для записи измерений необходимо зарегистрироваться.\n\nИспользуйте команду /register <email>"
+            );
+            return;
+        }
+
+        try
+        {
+            // Отправляем уведомление о обработке
+            var processingMsg = await _botClient.SendMessage(
+                chatId: message.Chat.Id,
+                text: "⏳ Анализирую сообщение..."
+            );
+
+            MeasurementExtraction extraction;
+
+            // Проверяем, включен ли LLM и доступен ли он
+            if (_llmOptions.Enabled)
+            {
+                // Используем LLM для извлечения измерения
+                extraction = await _llmParser.ExtractMeasurementAsync(text, cancellationToken);
+            }
+            else
+            {
+                // LLM отключен - используем fallback regex парсер
+                _logger.LogDebug("LLM отключен, используем fallback regex парсер");
+                var fallbackResult = _fallbackParser.TryParse(text);
+
+                extraction = fallbackResult ?? new MeasurementExtraction
+                {
+                    IsSuccessful = false,
+                    ErrorMessage = "Не удалось распознать формат измерения"
+                };
+            }
+
+            // Удаляем сообщение о обработке
+            try
+            {
+                await _botClient.DeleteMessage(
+                    chatId: message.Chat.Id,
+                    messageId: processingMsg.MessageId
+                );
+            }
+            catch
+            {
+                // Игнорируем ошибку удаления
+            }
+
+            if (!extraction.IsSuccessful)
+            {
+                await _botClient.SendMessage(
+                    chatId: message.Chat.Id,
+                    text: $"❌ Не удалось распознать измерение.\n\n{extraction.ErrorMessage}\n\nПоддерживаемые форматы:\n• Сахар: 5.6\n• Давление: 120/80\n• С текстом: \"сахар 7.2\", \"давление 130/85\""
+                );
+                return;
+            }
+
+            // Отправляем измерение в API
+            var success = extraction.MeasurementType switch
+            {
+                MeasurementType.Sugar => await SubmitSugarMeasurementAsync(user.Email, extraction, message.Chat.Id, cancellationToken),
+                MeasurementType.Pressure => await SubmitPressureMeasurementAsync(user.Email, extraction, message.Chat.Id, cancellationToken),
+                _ => false
+            };
+
+            if (!success)
+            {
+                await _botClient.SendMessage(
+                    chatId: message.Chat.Id,
+                    text: "❌ Ошибка при сохранении измерения. Попробуйте позже."
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Ошибка при обработке сообщения от {UserId}", message.From.Id);
+            await _botClient.SendMessage(
+                chatId: message.Chat.Id,
+                text: "❌ Произошла ошибка при обработке сообщения. Попробуйте позже."
+            );
+        }
+    }
+
+    /// <summary>
+    /// Отправить измерение сахара в API
+    /// </summary>
+    private async Task<bool> SubmitSugarMeasurementAsync(string userEmail, MeasurementExtraction extraction, long chatId, CancellationToken cancellationToken)
+    {
+        if (extraction.SugarLevel == null)
+            return false;
+
+        try
+        {
+            var measurementDateTime = extraction.MeasurementDateTime ?? DateTime.UtcNow;
+
+            var dto = new SugarMeasurementDto
+            {
+                UserEmail = userEmail,
+                Value = (double)extraction.SugarLevel.Value,
+                DateTime = measurementDateTime,
+                Description = extraction.Notes
+            };
+
+            var resultId = await _apiClient.CreateSugarMeasurementAsync(dto);
+
+            await _botClient.SendMessage(
+                chatId: chatId,
+                text: $"✅ Измерение сахара сохранено!\n\n📊 Уровень: {extraction.SugarLevel.Value} ммоль/л\n📅 Дата: {measurementDateTime:yyyy-MM-dd HH:mm}"
+            );
+
+            _logger.LogInformation(
+                "Сохранено измерение сахара для {Email}: {Level} ммоль/л (ID: {Id})",
+                userEmail, extraction.SugarLevel.Value, resultId
+            );
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Ошибка при отправке измерения сахара для {Email}", userEmail);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Отправить измерение давления в API
+    /// </summary>
+    private async Task<bool> SubmitPressureMeasurementAsync(string userEmail, MeasurementExtraction extraction, long chatId, CancellationToken cancellationToken)
+    {
+        if (extraction.Systolic == null || extraction.Diastolic == null)
+            return false;
+
+        try
+        {
+            var measurementDateTime = extraction.MeasurementDateTime ?? DateTime.UtcNow;
+            var description = extraction.Pulse.HasValue
+                ? (!string.IsNullOrEmpty(extraction.Notes) ? $"Пульс: {extraction.Pulse}. {extraction.Notes}" : $"Пульс: {extraction.Pulse}")
+                : extraction.Notes;
+
+            var dto = new PressureMeasurementDto
+            {
+                UserEmail = userEmail,
+                UpperPressure = extraction.Systolic.Value,
+                LowerPressure = extraction.Diastolic.Value,
+                DateTime = measurementDateTime,
+                Description = description
+            };
+
+            var resultId = await _apiClient.CreatePressureMeasurementAsync(dto);
+
+            var pulseText = extraction.Pulse.HasValue ? $", пульс: {extraction.Pulse}" : "";
+            await _botClient.SendMessage(
+                chatId: chatId,
+                text: $"✅ Измерение давления сохранено!\n\n📊 Давление: {extraction.Systolic}/{extraction.Diastolic} мм рт. ст.{pulseText}\n📅 Дата: {measurementDateTime:yyyy-MM-dd HH:mm}"
+            );
+
+            _logger.LogInformation(
+                "Сохранено измерение давления для {Email}: {Systolic}/{Diastolic} (ID: {Id})",
+                userEmail, extraction.Systolic, extraction.Diastolic, resultId
+            );
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Ошибка при отправке измерения давления для {Email}", userEmail);
+            return false;
+        }
     }
 
     private async Task EnsureUserExistsAsync(Telegram.Bot.Types.User fromUser, Chat chat, CancellationToken cancellationToken)

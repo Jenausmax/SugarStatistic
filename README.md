@@ -6,6 +6,7 @@ ASP.NET Core 9.0 Web API для отслеживания показателей 
 
 - [О приложении](#о-приложении)
 - [История изменений](#история-изменений)
+- [Telegram Bot](#telegram-bot)
 - [Архитектура](#архитектура)
 - [Технологический стек](#технологический-стек)
 - [Структура проекта](#структура-проекта)
@@ -203,6 +204,108 @@ cd src
 docker build -t sugarstat:0.0.1 -f SugarStatistic.Api/Dockerfile .
 docker build -t sugarstat-migrator:0.0.1 -f SugarStatistic.Migrator/Dockerfile .
 ```
+
+---
+
+## Telegram Bot
+
+### Обзор
+
+SugarStatistic Telegram Bot — это интеллектуальный бот для отслеживания медицинских показателей через Telegram с использованием **LLM (Large Language Model)** для понимания естественного языка.
+
+### Основные возможности
+
+- ✅ **NLP парсинг** через Ollama + Qwen2.5 (3B параметра)
+- ✅ **Поддержка естественного языка** — "сахар 5.6 утром", "давление 120/80 в обед"
+- ✅ **Извлечение времени суток** — утро (8:00), обед (13:00), вечер (19:00), ночь (23:00)
+- ✅ **Fallback regex парсер** для простых форматов
+- ✅ **Регистрация пользователей** через email
+- ✅ **Интеграция с SugarStatistic API** — автоматическое сохранение измерений
+
+### Поддерживаемые форматы
+
+| Тип | Примеры |
+|-----|---------|
+| Сахар | `5.6`, `сахар 7.2`, `glucose 8.1`, `утром сахар был 5.6` |
+| Давление | `120/80`, `давление 130/85`, `pressure 140/90` |
+| С пульсом | `120/80 пульс 72`, `давление 130/85 с пульсом 75` |
+| С временем | `сахар ночью`, `вечером давление 120/80` |
+
+### Команды бота
+
+| Команда | Описание |
+|---------|----------|
+| `/start` | Приветствие и список команд |
+| `/help` | Справка по форматам |
+| `/register <email>` | Регистрация (связка Telegram с email) |
+
+### Архитектура бота
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Telegram Bot                             │
+│                  (172.18.0.6:Polling)                       │
+└─────────────────────────────────────────────────────────────┘
+                              │
+        ┌─────────────────┴────────────────────┐
+        │                                        │
+        ▼                                        ▼
+┌──────────────────┐                  ┌──────────────────────┐
+│  LLM Parser       │                  │  Fallback Parser    │
+│  (Ollama)         │                  │  (Regex)            │
+│  qwen2.5:3b       │                  │                      │
+└──────────────────┘                  └──────────────────────┘
+        │                                        │
+        └─────────────────┬────────────────────┘
+                          ▼
+                ┌─────────────────────┐
+                │  SugarStatistic API │
+                │  (172.18.0.3:8080)   │
+                └─────────────────────┘
+```
+
+### Ollama LLM сервис
+
+- **Контейнер**: `sugarstat-ollama` (172.18.0.7:11434)
+- **Модель**: qwen2.5:3b-instruct-q4_K_M (1.9 GB)
+- **Локальная инференция** — данные не покидают сервер
+- **JSON mode** — структурированный вывод данных
+
+### Запуск бота
+
+```bash
+cd deploy
+docker-compose up -d telegram-bot ollama
+
+# Логи бота
+docker-compose logs -f telegram-bot
+
+# Логи Ollama
+docker-compose logs -f ollama
+```
+
+### Структура проекта бота
+
+```
+SugarStatistic.TelegramBot/
+├── Configuration/          # BotSettings, OllamaOptions, LlmParserOptions
+├── Infrastructure/         # TelegramBotContext (SQLite)
+│   └── Api/               # Refit API клиент, DTO
+├── Models/                 # TelegramUser, TelegramChat
+├── Services/               # BotService, BotBackgroundService
+│   └── Llm/               # LlmParserService, OllamaClient, FallbackMeasurementParser
+├── Program.cs
+├── Dockerfile
+├── MEMORY.md              # Детальная документация бота
+└── README.md
+```
+
+### Документация
+
+Подробная документация бота:
+- `src/SugarStatistic.TelegramBot/README.md` — основной README бота
+- `src/SugarStatistic.TelegramBot/MEMORY.md` — детальное описание и план развития
+- `src/SugarStatistic.TelegramBot/DOCKER.md` — руководство по Docker деплою
 
 ---
 

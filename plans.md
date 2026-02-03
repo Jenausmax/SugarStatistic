@@ -46,11 +46,15 @@
   - [x] DbContext (SQLite в Infrastructure/) для пользователей и чатов
   - [x] Поддержка режимов Polling и Webhook
   - [x] Базовые команды: /start, /help, /register
-  - [ ] Интеграция с SugarStatistic API
-  - [ ] Добавление измерений через бота
+  - [x] Интеграция с SugarStatistic API (Refit + Polly)
+  - [x] **LLM Parser для NLP (Ollama + qwen2.5:3b-instruct)**
+  - [x] **Fallback Regex Parser для простых форматов**
+  - [x] **Извлечение времени суток (утро/обед/вечер/ночь)**
+  - [x] **Добавление измерений через бота (сахар, давление, пульс)**
+  - [x] **Dockerfile для деплоя**
+  - [x] **docker-compose настройка с Ollama сервисом**
   - [ ] Команда /stats для статистики
   - [ ] Команда /export для экспорта
-  - [ ] Dockerfile для деплоя
   - [ ] CI/CD для бота
 
 ### Приоритет: Высокий
