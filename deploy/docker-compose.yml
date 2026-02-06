@@ -1,4 +1,3 @@
-version: '3.9'
 services:
   postgres:
     image: postgres:latest
@@ -144,7 +143,7 @@ services:
       # Volume для хранения SQLite БД бота
       - ~/docker-volumes/telegram-bot-data:/app/Data
     healthcheck:
-      test: ["CMD-SHELL", "pgrep -f SugarStatistic.TelegramBot.dll || exit 1"]
+      test: ["CMD-SHELL", "test -f /app/SugarStatistic.TelegramBot.dll || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
