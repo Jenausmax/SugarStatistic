@@ -69,7 +69,8 @@
    - [ ] Поддержка разных форматов дат
 
 5. **Статистика и аналитика**
-   - [ ] `/api/statistics/average` - средние значения
+   - [x] `/api/SugarMeasurement/statistics/overall` — среднее за всё время (SUG-1)
+   - [x] `/api/SugarMeasurement/statistics/average` — среднее за период (SUG-1)
    - [ ] `/api/statistics/trends` - тренды по времени
    - [ ] `/api/statistics/anomalies` - аномальные измерения
    - [ ] Графики и диаграммы (опционально)
