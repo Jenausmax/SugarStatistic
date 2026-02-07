@@ -9,7 +9,7 @@ namespace SugarStatistic.Core.Services;
 /// <summary>
 /// Сервис для получения статистических данных по измерениям сахара.
 /// </summary>
-public class SugarStatisticsService(SugarStatisticContextBase dbContext) : ISugarStatisticsService
+public class SugarStatisticsService(SugarStatisticContextBase dbContext) : StatisticsServiceBase, ISugarStatisticsService
 {
     /// <inheritdoc />
     public async Task<SugarStatisticsOverallDto> GetOverallStatisticsAsync(
@@ -19,7 +19,6 @@ public class SugarStatisticsService(SugarStatisticContextBase dbContext) : ISuga
         var query = dbContext.SugarMeasurements
             .Where(m => !m.IsDeleted && m.UserEmail == userEmail);
 
-        // Общая статистика
         var overallStats = await query
             .GroupBy(m => 1)
             .Select(g => new
@@ -36,7 +35,8 @@ public class SugarStatisticsService(SugarStatisticContextBase dbContext) : ISuga
             return new SugarStatisticsOverallDto(0, 0, 0, 0, new List<SugarTimeAfterEatingStatDto>());
         }
 
-        // Статистика по времени после еды
+        var (roundedAvg, _, _) = RoundStats(overallStats.Average, overallStats.Min, overallStats.Max);
+
         var byTimeAfterEating = await query
             .GroupBy(m => m.TimesAfterEating ?? SugarTimesMeasurementAfterEating.None)
             .Select(g => new SugarTimeAfterEatingStatDto(
@@ -46,13 +46,7 @@ public class SugarStatisticsService(SugarStatisticContextBase dbContext) : ISuga
             ))
             .ToListAsync(cancellationToken);
 
-        return new SugarStatisticsOverallDto(
-            Math.Round(overallStats.Average, 2),
-            Math.Round(overallStats.Min, 2),
-            Math.Round(overallStats.Max, 2),
-            overallStats.Count,
-            byTimeAfterEating
-        );
+        return new SugarStatisticsOverallDto(roundedAvg, overallStats.Min, overallStats.Max, overallStats.Count, byTimeAfterEating);
     }
 
     /// <inheritdoc />
@@ -66,7 +60,6 @@ public class SugarStatisticsService(SugarStatisticContextBase dbContext) : ISuga
         var query = dbContext.SugarMeasurements
             .Where(m => !m.IsDeleted && m.UserEmail == userEmail);
 
-        // Фильтр по периоду
         if (startDate.HasValue)
         {
             query = query.Where(m => m.DateTime >= startDate.Value);
@@ -77,13 +70,11 @@ public class SugarStatisticsService(SugarStatisticContextBase dbContext) : ISuga
             query = query.Where(m => m.DateTime <= endDate.Value);
         }
 
-        // Фильтр по времени после еды
         if (timesAfterEating.HasValue && Enum.IsDefined(typeof(SugarTimesMeasurementAfterEating), timesAfterEating.Value))
         {
             query = query.Where(m => m.TimesAfterEating == (SugarTimesMeasurementAfterEating)timesAfterEating.Value);
         }
 
-        // Вычисляем статистику
         var stats = await query
             .GroupBy(m => 1)
             .Select(g => new
@@ -100,7 +91,8 @@ public class SugarStatisticsService(SugarStatisticContextBase dbContext) : ISuga
             return new SugarStatisticsAverageDto(0, 0, 0, 0, null);
         }
 
-        // Формируем период для ответа
+        var (roundedAvg, _, _) = RoundStats(stats.Average, stats.Min, stats.Max);
+
         DateRangeDto? period = null;
         if (startDate.HasValue || endDate.HasValue)
         {
@@ -109,12 +101,6 @@ public class SugarStatisticsService(SugarStatisticContextBase dbContext) : ISuga
             period = new DateRangeDto(actualStart, actualEnd);
         }
 
-        return new SugarStatisticsAverageDto(
-            Math.Round(stats.Average, 2),
-            Math.Round(stats.Min, 2),
-            Math.Round(stats.Max, 2),
-            stats.Count,
-            period
-        );
+        return new SugarStatisticsAverageDto(roundedAvg, stats.Min, stats.Max, stats.Count, period);
     }
 }

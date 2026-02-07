@@ -7,7 +7,7 @@ namespace SugarStatistic.Core.Services;
 /// <summary>
 /// Сервис для получения статистических данных по измерениям давления.
 /// </summary>
-public class PressureStatisticsService(SugarStatisticContextBase dbContext) : IPressureStatisticsService
+public class PressureStatisticsService(SugarStatisticContextBase dbContext) : StatisticsServiceBase, IPressureStatisticsService
 {
     /// <inheritdoc />
     public async Task<PressureStatisticsOverallDto> GetOverallStatisticsAsync(
@@ -36,13 +36,12 @@ public class PressureStatisticsService(SugarStatisticContextBase dbContext) : IP
             return new PressureStatisticsOverallDto(0, 0, 0, 0, 0, 0, 0);
         }
 
+        var (roundedAvgSys, _, _) = RoundStats(stats.AverageSystolic, stats.MinSystolic, stats.MaxSystolic);
+        var (roundedAvgDia, _, _) = RoundStats(stats.AverageDiastolic, stats.MinDiastolic, stats.MaxDiastolic);
+
         return new PressureStatisticsOverallDto(
-            Math.Round(stats.AverageSystolic, 2),
-            stats.MinSystolic,
-            stats.MaxSystolic,
-            Math.Round(stats.AverageDiastolic, 2),
-            stats.MinDiastolic,
-            stats.MaxDiastolic,
+            roundedAvgSys, stats.MinSystolic, stats.MaxSystolic,
+            roundedAvgDia, stats.MinDiastolic, stats.MaxDiastolic,
             stats.Count
         );
     }
@@ -86,6 +85,9 @@ public class PressureStatisticsService(SugarStatisticContextBase dbContext) : IP
             return new PressureStatisticsPeriodDto(0, 0, 0, 0, 0, 0, 0, null);
         }
 
+        var (roundedAvgSys, _, _) = RoundStats(stats.AverageSystolic, stats.MinSystolic, stats.MaxSystolic);
+        var (roundedAvgDia, _, _) = RoundStats(stats.AverageDiastolic, stats.MinDiastolic, stats.MaxDiastolic);
+
         DateRangeDto? period = null;
         if (startDate.HasValue || endDate.HasValue)
         {
@@ -95,12 +97,8 @@ public class PressureStatisticsService(SugarStatisticContextBase dbContext) : IP
         }
 
         return new PressureStatisticsPeriodDto(
-            Math.Round(stats.AverageSystolic, 2),
-            stats.MinSystolic,
-            stats.MaxSystolic,
-            Math.Round(stats.AverageDiastolic, 2),
-            stats.MinDiastolic,
-            stats.MaxDiastolic,
+            roundedAvgSys, stats.MinSystolic, stats.MaxSystolic,
+            roundedAvgDia, stats.MinDiastolic, stats.MaxDiastolic,
             stats.Count,
             period
         );
