@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SugarStatistic.Core.Services;
 using SugarStatistic.Models.DTO;
 using SugarStatistic.Models.Interfaces;
 
@@ -9,7 +10,8 @@ namespace SugarStatistic.Api.Controllers;
 [ApiController]
 [Authorize]
 public class PressureMeasurementController(
-    IPressureMeasurementService pressureMeasurementService) : ControllerBase
+    IPressureMeasurementService pressureMeasurementService,
+    IPressureStatisticsService statisticsService) : ControllerBase
 {
     [HttpGet]
     [Route("All")]
@@ -48,5 +50,54 @@ public class PressureMeasurementController(
         }
 
         return Ok(await pressureMeasurementService.CreateAsync(pressureMeasurementDto, CancellationToken.None));
+    }
+
+    /// <summary>
+    /// Получить общую статистику давления за всё время.
+    /// </summary>
+    /// <param name="userEmail">Email пользователя.</param>
+    /// <returns>Статистика за всё время.</returns>
+    [HttpGet]
+    [Route("statistics/overall")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<PressureStatisticsOverallDto>> GetOverallStatistics(
+        [FromQuery] string userEmail)
+    {
+        if (string.IsNullOrWhiteSpace(userEmail))
+        {
+            return BadRequest(new { error = "UserEmail is required" });
+        }
+
+        var result = await statisticsService.GetOverallStatisticsAsync(userEmail, CancellationToken.None);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Получить средние значения давления за период.
+    /// </summary>
+    /// <param name="userEmail">Email пользователя.</param>
+    /// <param name="startDate">Начало периода (опционально).</param>
+    /// <param name="endDate">Конец периода (опционально).</param>
+    /// <returns>Статистика за период.</returns>
+    [HttpGet]
+    [Route("statistics/average")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<PressureStatisticsPeriodDto>> GetAverageStatistics(
+        [FromQuery] string userEmail,
+        [FromQuery] DateTime? startDate = null,
+        [FromQuery] DateTime? endDate = null)
+    {
+        if (string.IsNullOrWhiteSpace(userEmail))
+        {
+            return BadRequest(new { error = "UserEmail is required" });
+        }
+
+        var result = await statisticsService.GetPeriodStatisticsAsync(
+            userEmail, startDate, endDate, CancellationToken.None);
+        return Ok(result);
     }
 }

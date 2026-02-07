@@ -64,6 +64,7 @@ public static class ServiceExtensions
     public static void AddServices(this IServiceCollection services)
     {
         services.AddScoped<IPressureMeasurementService, PressureMeasurementService>();
+        services.AddScoped<IPressureStatisticsService, PressureStatisticsService>();
         services.AddScoped<ISugarMeasurementService, SugarMeasurementService>();
     }
     
