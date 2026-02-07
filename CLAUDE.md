@@ -316,13 +316,15 @@ git checkout -b feature/SUG-[номер]-краткое-название
 git add .
 git commit -m "feat: Описание фичи"
 
-# 5. Перемergeить в develop
-git checkout develop
-git merge feature/SUG-[номер]-краткое-название
+# 5. Запушить ветку в remote
+git push -u origin feature/SUG-[номер]-краткое-название
 
-# 6. (Опционально) Удалить ветку
-git branch -d feature/SUG-[номер]-краткое-название
+# 6. Создать Pull Request в GitHub/GitLab
+#    Ветка: feature/SUG-[номер]-краткое-название → develop
+#    После ревью — мерж через ПР
 ```
+
+**ВАЖНО:** Фича-ветки мержатся в develop **только через Pull Request**!
 
 ### Текущий номер фичи
 
