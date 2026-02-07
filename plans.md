@@ -69,7 +69,8 @@
    - [ ] Поддержка разных форматов дат
 
 5. **Статистика и аналитика**
-   - [ ] `/api/statistics/average` - средние значения
+   - [x] **SUG-1: Статистика сахара (overall/average endpoints)**
+   - [ ] **SUG-2: Статистика давления (overall/average endpoints)** — фича создана
    - [ ] `/api/statistics/trends` - тренды по времени
    - [ ] `/api/statistics/anomalies` - аномальные измерения
    - [ ] Графики и диаграммы (опционально)
