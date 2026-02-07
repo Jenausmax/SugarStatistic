@@ -1008,6 +1008,55 @@ Authorization: Bearer {token}
 - `description` — текстовое описание (опциональный)
 - `timesAfterEating` — время после еды: `0` (не указано), `1` (до еды), `2` (через 1 час), `3` (через 2 часа) (опциональный)
 
+#### Статистика сахара
+
+**Получить общую статистику за всё время:**
+```http
+GET /api/SugarMeasurement/statistics/overall?userEmail=user@example.com
+Authorization: Bearer {token}
+```
+
+**Response:**
+```json
+{
+  "average": 6.27,
+  "min": 5.5,
+  "max": 7.1,
+  "count": 3,
+  "byTimeAfterEating": [
+    { "time": 0, "average": 5.5, "count": 1 },
+    { "time": 1, "average": 6.2, "count": 1 },
+    { "time": 2, "average": 7.1, "count": 1 }
+  ]
+}
+```
+
+**Получить статистику за период:**
+```http
+GET /api/SugarMeasurement/statistics/average?userEmail=user@example.com&startDate=2026-01-01T00:00:00Z&endDate=2026-01-31T23:59:59Z
+Authorization: Bearer {token}
+```
+
+**Query параметры:**
+- `userEmail` (обязательный) — email пользователя
+- `startDate` (опциональный) — начало периода
+- `endDate` (опциональный) — конец периода
+- `timesAfterEating` (опциональный) — фильтр по времени после еды (0, 1, 2, 3)
+
+**Response:**
+```json
+{
+  "average": 5.85,
+  "min": 5.5,
+  "max": 6.2,
+  "count": 2,
+  "period": {
+    "start": "2026-01-01T00:00:00Z",
+    "end": "2026-01-31T23:59:59Z"
+  }
+}
+```
+
 ### Pressure Measurements
 
 #### Получить все измерения давления
