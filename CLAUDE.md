@@ -177,6 +177,17 @@ SugarStatistic.Api
 - **Using директивы:** Удаляйте неиспользуемые using директивы (настраивается через .editorconfig как error)
 - **Форматирование:** Используйте `dotnet format` или `dotnet format --verify-no-changes` для проверки форматирования
 
+### Организация моделей и DTO
+
+**Правило:** Все модели для передачи данных (DTO, records, внутренние модели) выносятся в папку `Models`. Каждая модель — в отдельном файле.
+
+| Слой | Папка | Пример |
+|------|-------|--------|
+| Domain (DTO) | `SugarStatistic.Models/DTO/` | `PressureStatisticsDto.cs` |
+| Business (модели) | `SugarStatistic.Core/Models/` | `DualStatsResult.cs` |
+
+**Исключение:** Если модель используется только внутри одного класса и не нужна снаружи, допустимо определить её внутри этого класса как `private record`.
+
 ## Паттерн Database Context
 
 - Абстрактный базовый класс `SugarStatisticContextBase` содержит общую логику
