@@ -1,4 +1,8 @@
+using Microsoft.EntityFrameworkCore;
+using SugarStatistic.Core.Models;
+using SugarStatistic.Data;
 using SugarStatistic.Models.DTO;
+using SugarStatistic.Models.Models;
 
 namespace SugarStatistic.Core.Services;
 
@@ -14,5 +18,71 @@ public abstract class StatisticsServiceBase
         double average, double min, double max, int decimals = 2)
     {
         return (Math.Round(average, decimals), min, max);
+    }
+
+    /// <summary>
+    /// Получить базовую статистику для двух показателей (например, систолического и диастолического давления).
+    /// </summary>
+    protected static async Task<DualStatsResult?> GetDualStatsAsync<T>(
+        IQueryable<T> query,
+        Func<T, int> primarySelector,
+        Func<T, int> secondarySelector,
+        CancellationToken cancellationToken)
+        where T : Measurement
+    {
+        var stats = await query
+            .GroupBy(m => 1)
+            .Select(g => new
+            {
+                PrimaryAvg = g.Average(primarySelector),
+                PrimaryMin = g.Min(primarySelector),
+                PrimaryMax = g.Max(primarySelector),
+                SecondaryAvg = g.Average(secondarySelector),
+                SecondaryMin = g.Min(secondarySelector),
+                SecondaryMax = g.Max(secondarySelector),
+                Count = g.Count()
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (stats == null || stats.Count == 0)
+        {
+            return null;
+        }
+
+        return new DualStatsResult(
+            Math.Round(stats.PrimaryAvg, 2), stats.PrimaryMin, stats.PrimaryMax,
+            Math.Round(stats.SecondaryAvg, 2), stats.SecondaryMin, stats.SecondaryMax,
+            stats.Count
+        );
+    }
+
+    /// <summary>
+    /// Получить базовую статистику для одного показателя.
+    /// </summary>
+    protected static async Task<SingleStatsResult?> GetSingleStatsAsync<T>(
+        IQueryable<T> query,
+        Func<T, double> valueSelector,
+        CancellationToken cancellationToken)
+        where T : Measurement
+    {
+        var stats = await query
+            .GroupBy(m => 1)
+            .Select(g => new
+            {
+                Average = g.Average(valueSelector),
+                Min = g.Min(valueSelector),
+                Max = g.Max(valueSelector),
+                Count = g.Count()
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (stats == null || stats.Count == 0)
+        {
+            return null;
+        }
+
+        return new SingleStatsResult(
+            Math.Round(stats.Average, 2), stats.Min, stats.Max, stats.Count
+        );
     }
 }

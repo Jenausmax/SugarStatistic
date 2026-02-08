@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SugarStatistic.Data;
 using SugarStatistic.Models.DTO;
+using SugarStatistic.Models.Models;
 
 namespace SugarStatistic.Core.Services;
 
@@ -17,31 +18,16 @@ public class PressureStatisticsService(SugarStatisticContextBase dbContext) : St
         var query = dbContext.PressureMeasurements
             .Where(m => !m.IsDeleted && m.UserEmail == userEmail);
 
-        var stats = await query
-            .GroupBy(m => 1)
-            .Select(g => new
-            {
-                AverageSystolic = g.Average(m => m.UpperPressure),
-                MinSystolic = g.Min(m => m.UpperPressure),
-                MaxSystolic = g.Max(m => m.UpperPressure),
-                AverageDiastolic = g.Average(m => m.LowerPressure),
-                MinDiastolic = g.Min(m => m.LowerPressure),
-                MaxDiastolic = g.Max(m => m.LowerPressure),
-                Count = g.Count()
-            })
-            .FirstOrDefaultAsync(cancellationToken);
+        var stats = await GetDualStatsAsync(query, m => m.UpperPressure, m => m.LowerPressure, cancellationToken);
 
-        if (stats == null || stats.Count == 0)
+        if (stats == null)
         {
             return new PressureStatisticsOverallDto(0, 0, 0, 0, 0, 0, 0);
         }
 
-        var (roundedAvgSys, _, _) = RoundStats(stats.AverageSystolic, stats.MinSystolic, stats.MaxSystolic);
-        var (roundedAvgDia, _, _) = RoundStats(stats.AverageDiastolic, stats.MinDiastolic, stats.MaxDiastolic);
-
         return new PressureStatisticsOverallDto(
-            roundedAvgSys, stats.MinSystolic, stats.MaxSystolic,
-            roundedAvgDia, stats.MinDiastolic, stats.MaxDiastolic,
+            stats.PrimaryAvg, stats.PrimaryMin, stats.PrimaryMax,
+            stats.SecondaryAvg, stats.SecondaryMin, stats.SecondaryMax,
             stats.Count
         );
     }
@@ -66,27 +52,12 @@ public class PressureStatisticsService(SugarStatisticContextBase dbContext) : St
             query = query.Where(m => m.DateTime <= endDate.Value);
         }
 
-        var stats = await query
-            .GroupBy(m => 1)
-            .Select(g => new
-            {
-                AverageSystolic = g.Average(m => m.UpperPressure),
-                MinSystolic = g.Min(m => m.UpperPressure),
-                MaxSystolic = g.Max(m => m.UpperPressure),
-                AverageDiastolic = g.Average(m => m.LowerPressure),
-                MinDiastolic = g.Min(m => m.LowerPressure),
-                MaxDiastolic = g.Max(m => m.LowerPressure),
-                Count = g.Count()
-            })
-            .FirstOrDefaultAsync(cancellationToken);
+        var stats = await GetDualStatsAsync(query, m => m.UpperPressure, m => m.LowerPressure, cancellationToken);
 
-        if (stats == null || stats.Count == 0)
+        if (stats == null)
         {
             return new PressureStatisticsPeriodDto(0, 0, 0, 0, 0, 0, 0, null);
         }
-
-        var (roundedAvgSys, _, _) = RoundStats(stats.AverageSystolic, stats.MinSystolic, stats.MaxSystolic);
-        var (roundedAvgDia, _, _) = RoundStats(stats.AverageDiastolic, stats.MinDiastolic, stats.MaxDiastolic);
 
         DateRangeDto? period = null;
         if (startDate.HasValue || endDate.HasValue)
@@ -97,8 +68,8 @@ public class PressureStatisticsService(SugarStatisticContextBase dbContext) : St
         }
 
         return new PressureStatisticsPeriodDto(
-            roundedAvgSys, stats.MinSystolic, stats.MaxSystolic,
-            roundedAvgDia, stats.MinDiastolic, stats.MaxDiastolic,
+            stats.PrimaryAvg, stats.PrimaryMin, stats.PrimaryMax,
+            stats.SecondaryAvg, stats.SecondaryMin, stats.SecondaryMax,
             stats.Count,
             period
         );

@@ -19,23 +19,12 @@ public class SugarStatisticsService(SugarStatisticContextBase dbContext) : Stati
         var query = dbContext.SugarMeasurements
             .Where(m => !m.IsDeleted && m.UserEmail == userEmail);
 
-        var overallStats = await query
-            .GroupBy(m => 1)
-            .Select(g => new
-            {
-                Average = g.Average(m => m.Value),
-                Min = g.Min(m => m.Value),
-                Max = g.Max(m => m.Value),
-                Count = g.Count()
-            })
-            .FirstOrDefaultAsync(cancellationToken);
+        var stats = await GetSingleStatsAsync(query, m => m.Value, cancellationToken);
 
-        if (overallStats == null || overallStats.Count == 0)
+        if (stats == null)
         {
             return new SugarStatisticsOverallDto(0, 0, 0, 0, new List<SugarTimeAfterEatingStatDto>());
         }
-
-        var (roundedAvg, _, _) = RoundStats(overallStats.Average, overallStats.Min, overallStats.Max);
 
         var byTimeAfterEating = await query
             .GroupBy(m => m.TimesAfterEating ?? SugarTimesMeasurementAfterEating.None)
@@ -46,7 +35,7 @@ public class SugarStatisticsService(SugarStatisticContextBase dbContext) : Stati
             ))
             .ToListAsync(cancellationToken);
 
-        return new SugarStatisticsOverallDto(roundedAvg, overallStats.Min, overallStats.Max, overallStats.Count, byTimeAfterEating);
+        return new SugarStatisticsOverallDto(stats.Average, stats.Min, stats.Max, stats.Count, byTimeAfterEating);
     }
 
     /// <inheritdoc />
@@ -75,23 +64,12 @@ public class SugarStatisticsService(SugarStatisticContextBase dbContext) : Stati
             query = query.Where(m => m.TimesAfterEating == (SugarTimesMeasurementAfterEating)timesAfterEating.Value);
         }
 
-        var stats = await query
-            .GroupBy(m => 1)
-            .Select(g => new
-            {
-                Average = g.Average(m => m.Value),
-                Min = g.Min(m => m.Value),
-                Max = g.Max(m => m.Value),
-                Count = g.Count()
-            })
-            .FirstOrDefaultAsync(cancellationToken);
+        var stats = await GetSingleStatsAsync(query, m => m.Value, cancellationToken);
 
-        if (stats == null || stats.Count == 0)
+        if (stats == null)
         {
             return new SugarStatisticsAverageDto(0, 0, 0, 0, null);
         }
-
-        var (roundedAvg, _, _) = RoundStats(stats.Average, stats.Min, stats.Max);
 
         DateRangeDto? period = null;
         if (startDate.HasValue || endDate.HasValue)
@@ -101,6 +79,6 @@ public class SugarStatisticsService(SugarStatisticContextBase dbContext) : Stati
             period = new DateRangeDto(actualStart, actualEnd);
         }
 
-        return new SugarStatisticsAverageDto(roundedAvg, stats.Min, stats.Max, stats.Count, period);
+        return new SugarStatisticsAverageDto(stats.Average, stats.Min, stats.Max, stats.Count, period);
     }
 }
