@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SugarStatistic.Core.Services;
 using SugarStatistic.Models.DTO;
 using SugarStatistic.Models.Interfaces;
+using SugarStatistic.Models.Models.Enums;
 
 namespace SugarStatistic.Api.Controllers;
 
@@ -100,6 +101,37 @@ public class SugarMeasurementController(
 
         var result = await statisticsService.GetPeriodStatisticsAsync(
             userEmail, startDate, endDate, timesAfterEating, CancellationToken.None);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Получить тренды сахара с группировкой по периодам.
+    /// </summary>
+    /// <param name="userEmail">Email пользователя.</param>
+    /// <param name="groupBy">Период группировки: 0=день, 1=неделя, 2=месяц.</param>
+    /// <param name="startDate">Начало периода (опционально).</param>
+    /// <param name="endDate">Конец периода (опционально).</param>
+    /// <param name="timesAfterEating">Фильтр по времени после еды (опционально).</param>
+    /// <returns>Тренды сахара.</returns>
+    [HttpGet]
+    [Route("statistics/trends")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<SugarTrendDto>> GetTrends(
+        [FromQuery] string userEmail,
+        [FromQuery] TrendPeriod groupBy = TrendPeriod.Day,
+        [FromQuery] DateTime? startDate = null,
+        [FromQuery] DateTime? endDate = null,
+        [FromQuery] int? timesAfterEating = null)
+    {
+        if (string.IsNullOrWhiteSpace(userEmail))
+        {
+            return BadRequest(new { error = "UserEmail is required" });
+        }
+
+        var result = await statisticsService.GetTrendsAsync(
+            userEmail, groupBy, startDate, endDate, timesAfterEating, CancellationToken.None);
         return Ok(result);
     }
 }

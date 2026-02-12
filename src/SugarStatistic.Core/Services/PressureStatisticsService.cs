@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SugarStatistic.Data;
 using SugarStatistic.Models.DTO;
 using SugarStatistic.Models.Models;
+using SugarStatistic.Models.Models.Enums;
 
 namespace SugarStatistic.Core.Services;
 
@@ -42,15 +43,7 @@ public class PressureStatisticsService(SugarStatisticContextBase dbContext) : St
         var query = dbContext.PressureMeasurements
             .Where(m => !m.IsDeleted && m.UserEmail == userEmail);
 
-        if (startDate.HasValue)
-        {
-            query = query.Where(m => m.DateTime >= startDate.Value);
-        }
-
-        if (endDate.HasValue)
-        {
-            query = query.Where(m => m.DateTime <= endDate.Value);
-        }
+        query = ApplyDateFilter(query, startDate, endDate);
 
         var stats = await GetDualStatsAsync(query, m => m.UpperPressure, m => m.LowerPressure, cancellationToken);
 
@@ -73,5 +66,48 @@ public class PressureStatisticsService(SugarStatisticContextBase dbContext) : St
             stats.Count,
             period
         );
+    }
+
+    /// <inheritdoc />
+    public async Task<PressureTrendDto> GetTrendsAsync(
+        string userEmail,
+        TrendPeriod groupBy,
+        DateTime? startDate,
+        DateTime? endDate,
+        CancellationToken cancellationToken)
+    {
+        var query = dbContext.PressureMeasurements
+            .Where(m => !m.IsDeleted && m.UserEmail == userEmail);
+
+        query = ApplyDateFilter(query, startDate, endDate);
+
+        var measurements = await query
+            .OrderBy(m => m.DateTime)
+            .ToListAsync(cancellationToken);
+
+        if (measurements.Count == 0)
+        {
+            return new PressureTrendDto(groupBy, null, []);
+        }
+
+        var points = measurements
+            .GroupBy(m => GetPeriodStart(m.DateTime, groupBy))
+            .OrderBy(g => g.Key)
+            .Select(g => new PressureTrendPointDto(
+                g.Key,
+                Math.Round(g.Average(m => m.UpperPressure), 2),
+                g.Min(m => m.UpperPressure),
+                g.Max(m => m.UpperPressure),
+                Math.Round(g.Average(m => m.LowerPressure), 2),
+                g.Min(m => m.LowerPressure),
+                g.Max(m => m.LowerPressure),
+                g.Count()
+            ))
+            .ToList();
+
+        var period = BuildDateRange(startDate, endDate,
+            measurements[0].DateTime, measurements[^1].DateTime);
+
+        return new PressureTrendDto(groupBy, period, points);
     }
 }

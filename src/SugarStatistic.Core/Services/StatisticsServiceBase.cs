@@ -3,6 +3,7 @@ using SugarStatistic.Core.Models;
 using SugarStatistic.Data;
 using SugarStatistic.Models.DTO;
 using SugarStatistic.Models.Models;
+using SugarStatistic.Models.Models.Enums;
 
 namespace SugarStatistic.Core.Services;
 
@@ -18,6 +19,56 @@ public abstract class StatisticsServiceBase
         double average, double min, double max, int decimals = 2)
     {
         return (Math.Round(average, decimals), min, max);
+    }
+
+    /// <summary>
+    /// Применить фильтр по диапазону дат к запросу.
+    /// </summary>
+    protected static IQueryable<T> ApplyDateFilter<T>(
+        IQueryable<T> query, DateTime? startDate, DateTime? endDate)
+        where T : Measurement
+    {
+        if (startDate.HasValue)
+        {
+            query = query.Where(m => m.DateTime >= startDate.Value);
+        }
+
+        if (endDate.HasValue)
+        {
+            query = query.Where(m => m.DateTime <= endDate.Value);
+        }
+
+        return query;
+    }
+
+    /// <summary>
+    /// Получить начало периода для группировки тренда.
+    /// </summary>
+    protected static DateTime GetPeriodStart(DateTime dateTime, TrendPeriod period)
+    {
+        return period switch
+        {
+            TrendPeriod.Day => dateTime.Date,
+            TrendPeriod.Week => dateTime.Date.AddDays(-(int)dateTime.DayOfWeek + (int)DayOfWeek.Monday),
+            TrendPeriod.Month => new DateTime(dateTime.Year, dateTime.Month, 1),
+            _ => dateTime.Date
+        };
+    }
+
+    /// <summary>
+    /// Построить DateRangeDto по фактическим данным.
+    /// </summary>
+    protected static DateRangeDto? BuildDateRange(
+        DateTime? startDate, DateTime? endDate, DateTime? actualMin, DateTime? actualMax)
+    {
+        if (!startDate.HasValue && !endDate.HasValue)
+        {
+            return null;
+        }
+
+        return new DateRangeDto(
+            startDate ?? actualMin ?? DateTime.MinValue,
+            endDate ?? actualMax ?? DateTime.MaxValue);
     }
 
     /// <summary>
