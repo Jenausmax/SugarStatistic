@@ -70,7 +70,7 @@
 
 5. **Статистика и аналитика**
    - [x] **SUG-1: Статистика сахара (overall/average endpoints)**
-   - [ ] **SUG-2: Статистика давления (overall/average endpoints)** — фича создана
+   - [x] **SUG-2: Статистика давления (overall/average endpoints)**
    - [ ] `/api/statistics/trends` - тренды по времени
    - [ ] `/api/statistics/anomalies` - аномальные измерения
    - [ ] Графики и диаграммы (опционально)
