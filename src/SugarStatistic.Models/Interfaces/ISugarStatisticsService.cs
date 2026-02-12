@@ -1,6 +1,7 @@
 using SugarStatistic.Models.DTO;
+using SugarStatistic.Models.Models.Enums;
 
-namespace SugarStatistic.Core.Services;
+namespace SugarStatistic.Models.Interfaces;
 
 /// <summary>
 /// Сервис для получения статистических данных по измерениям сахара.
@@ -28,6 +29,24 @@ public interface ISugarStatisticsService
     /// <returns>Статистика за период.</returns>
     Task<SugarStatisticsAverageDto> GetPeriodStatisticsAsync(
         string userEmail,
+        DateTime? startDate,
+        DateTime? endDate,
+        int? timesAfterEating,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Получить тренды сахара с группировкой по периодам.
+    /// </summary>
+    /// <param name="userEmail">Email пользователя.</param>
+    /// <param name="groupBy">Период группировки (день/неделя/месяц).</param>
+    /// <param name="startDate">Начало периода (опционально).</param>
+    /// <param name="endDate">Конец периода (опционально).</param>
+    /// <param name="timesAfterEating">Фильтр по времени после еды (опционально).</param>
+    /// <param name="cancellationToken">Токен отмены.</param>
+    /// <returns>Тренды сахара.</returns>
+    Task<SugarTrendDto> GetTrendsAsync(
+        string userEmail,
+        TrendPeriod groupBy,
         DateTime? startDate,
         DateTime? endDate,
         int? timesAfterEating,
