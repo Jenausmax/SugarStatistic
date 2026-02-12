@@ -1,7 +1,7 @@
 using SugarStatistic.Models.DTO;
 using SugarStatistic.Models.Models.Enums;
 
-namespace SugarStatistic.Core.Services;
+namespace SugarStatistic.Models.Interfaces;
 
 /// <summary>
 /// Сервис для получения статистических данных по измерениям давления.

@@ -126,6 +126,7 @@ SugarStatistic.Api
 4. **Паттерн Repository** — Через EF Core DbSets
 5. **Паттерн DTO** — Отдельный слой DTO (C# records) с маппингом через AutoMapper
 6. **Паттерн Service Layer** — Сервисы на основе интерфейсов с бизнес-логикой
+7. **Интерфейсы в доменном слое** — Все сервисные интерфейсы хранятся в `SugarStatistic.Models/Interfaces/`, а реализации — в `SugarStatistic.Core/Services/`. Это луковая архитектура: доменный слой не зависит от бизнес-слоя.
 
 ## JWT Bearer аутентификация
 

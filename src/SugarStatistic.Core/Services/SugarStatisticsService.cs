@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SugarStatistic.Data;
 using SugarStatistic.Models.DTO;
+using SugarStatistic.Models.Interfaces;
 using SugarStatistic.Models.Models;
 using SugarStatistic.Models.Models.Enums;
 
