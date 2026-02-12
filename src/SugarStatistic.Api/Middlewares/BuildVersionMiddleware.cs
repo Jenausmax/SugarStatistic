@@ -7,10 +7,11 @@ namespace SugarStatistic.Api.Middlewares;
 /// </summary>
 public class BuildVersionMiddleware(RequestDelegate next)
 {
-    private static readonly string Version = typeof(BuildVersionMiddleware)
+    private static readonly string Version = (typeof(BuildVersionMiddleware)
         .Assembly
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
-        .InformationalVersion ?? "unknown";
+        .InformationalVersion ?? "unknown")
+        .Split('+')[0];
 
     public Task InvokeAsync(HttpContext context)
     {
