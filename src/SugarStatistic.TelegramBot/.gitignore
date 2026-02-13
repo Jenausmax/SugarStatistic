@@ -1,0 +1,29 @@
+## .NET Core / .NET 9+
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.lock.json
+
+## SQLite Database
+*.db
+*.db-shm
+*.db-wal
+Data/
+
+## User Secrets
+appsettings.Production.json
+appsettings.*.json
+!appsettings.json
+!appsettings.Development.json
+
+## IDE
+.vscode/
+.idea/
+*.vsidx
+*.sln.rank
+
+## OS
+.DS_Store
+Thumbs.db

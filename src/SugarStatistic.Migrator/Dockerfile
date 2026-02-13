@@ -1,0 +1,21 @@
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+USER $APP_UID
+WORKDIR /app
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+ARG BUILD_CONFIGURATION=Release
+WORKDIR /src
+COPY ["SugarStatistic.Migrator/SugarStatistic.Migrator.csproj", "SugarStatistic.Migrator/"]
+RUN dotnet restore "SugarStatistic.Migrator/SugarStatistic.Migrator.csproj"
+COPY . .
+WORKDIR "/src/SugarStatistic.Migrator"
+RUN dotnet build "./SugarStatistic.Migrator.csproj" -c $BUILD_CONFIGURATION -o /app/build
+
+FROM build AS publish
+ARG BUILD_CONFIGURATION=Release
+RUN dotnet publish "./SugarStatistic.Migrator.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENTRYPOINT ["dotnet", "SugarStatistic.Migrator.dll"]

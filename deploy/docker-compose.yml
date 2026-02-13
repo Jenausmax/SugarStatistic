@@ -1,0 +1,188 @@
+services:
+  postgres:
+    image: postgres:latest
+    container_name: sugarstat-db
+    networks:
+      sugarnet:
+        ipv4_address: 172.18.0.2
+    environment:
+      POSTGRES_DB: sugarstatistic
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - ~/docker-volumes/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # OpenTelemetry Collector - для сбора телеметрии
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    container_name: sugarstat-otel-collector
+    networks:
+      sugarnet:
+        ipv4_address: 172.18.0.5
+    command: --config=/etc/otel-collector-config.yaml
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
+    ports:
+      - "4317:4317"   # OTLP gRPC receiver
+      - "4318:4318"   # OTLP HTTP receiver
+      - "9464:9464"   # Prometheus exporter metrics
+      - "8888:8888"   # Prometheus exporter metrics (internal)
+      - "8889:8889"   # Prometheus exporter metrics (extensions)
+    restart: unless-stopped
+
+  migrator:
+    image: jenausmax/sugarstat-migrator:0.0.1
+    container_name: sugarstat-migrator
+    networks:
+      sugarnet:
+        ipv4_address: 172.18.0.4
+    depends_on:
+      postgres:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+    environment:
+      ConnectionStrings__Postgres: Server=172.18.0.2;Port=5432;User Id=postgres;Password=postgres;Database=sugarstatistic;Timeout=150;CommandTimeout=200;Pooling=true
+      ASPNETCORE_ENVIRONMENT: Release
+      # Настройки телеметрии
+      Telemetry__Enabled: "true"
+      Telemetry__ServiceName: "sugar-statistic-migrator"
+      Telemetry__ServiceVersion: "1.0.0"
+      Telemetry__OtlpEndpoint: "http://172.18.0.5:4317"
+      Telemetry__ConsoleExporterEnabled: "false"
+    restart: "no"  # Мигратор запускается один раз и завершает работу
+
+  sugarstat:
+    image: jenausmax/sugarstat:0.0.1
+    container_name: sugarstat-app
+    restart: unless-stopped
+    networks:
+      sugarnet:
+        ipv4_address: 172.18.0.3
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+      otel-collector:
+        condition: service_started
+    environment:
+      ConnectionStrings__Postgres: Server=172.18.0.2;Port=5432;User Id=postgres;Password=postgres;Database=sugarstatistic;Timeout=150;CommandTimeout=200;Pooling=true
+      ASPNETCORE_ENVIRONMENT: Release
+      # Настройки телеметрии
+      Telemetry__Enabled: "true"
+      Telemetry__ServiceName: "sugar-statistic-api"
+      Telemetry__ServiceVersion: "1.0.0"
+      Telemetry__OtlpEndpoint: "http://172.18.0.5:4317"
+      Telemetry__ConsoleExporterEnabled: "false"
+    ports:
+      - "8085:8080"
+
+  # Telegram Bot
+  telegram-bot:
+    image: jenausmax/sugarstat-telegram-bot:0.0.1
+    container_name: sugarstat-telegram-bot
+    restart: unless-stopped
+    networks:
+      sugarnet:
+        ipv4_address: 172.18.0.6
+    depends_on:
+      sugarstat:
+        condition: service_started
+      otel-collector:
+        condition: service_started
+    environment:
+      # Настройки подключения к API
+      SugarStatisticApi__BaseUrl: "http://172.18.0.3:8080"
+      SugarStatisticApi__ApiToken: "test-token-1"
+      SugarStatisticApi__TimeoutSeconds: "30"
+      SugarStatisticApi__RetryCount: "3"
+      SugarStatisticApi__RetryDelaySeconds: "2"
+      # Настройки LLM провайдера
+      LlmProvider__Type: "0"  # 0 = Ollama (локальная), 1 = API (стороннее)
+      # Для Ollama (Type = 0):
+      LlmProvider__Ollama__Url: "http://172.18.0.7:11434"
+      LlmProvider__Ollama__Model: "qwen2.5:3b-instruct-q4_K_M"
+      LlmProvider__Ollama__TimeoutSeconds: "30"
+      # Для сторонних API (Type = 1):
+      # LlmProvider__Type: "1"
+      # LlmProvider__Api__BaseUrl: "https://api.polza.ai/v1"
+      # LlmProvider__Api__ApiKey: "${POLZA_API_KEY}"
+      # LlmProvider__Api__Model: "openai/gpt-4o-mini"
+      # LlmProvider__Api__TimeoutSeconds: "30"
+      # LlmProvider__Api__Temperature: "0.0"
+      # LlmProvider__Api__MaxTokens: "256"
+      # Настройки LLM парсера
+      LlmParser__Enabled: "true"
+      LlmParser__UseFallbackOnFailure: "true"
+      LlmParser__MaxRetries: "2"
+      # Настройки бота
+      Bot__Token: "5906396613:AAEQZB-Iu4usV7oow25rVw3x0B4O3eHaxVw"
+      Bot__Mode: "Polling"
+      Bot__PollingTimeout: "30"
+      # Настройки БД (SQLite)
+      Sqlite__DbPath: "Data/sugarstatistic-telegrambot.db"
+      # Окружение
+      ASPNETCORE_ENVIRONMENT: Production
+      # Настройки телеметрии
+      Telemetry__Enabled: "true"
+      Telemetry__ServiceName: "sugar-statistic-telegram-bot"
+      Telemetry__ServiceVersion: "1.0.0"
+      Telemetry__OtlpEndpoint: "http://172.18.0.5:4317"
+      Telemetry__ConsoleExporterEnabled: "false"
+      # Логирование
+      Logging__LogLevel__Default: "Information"
+      Logging__LogLevel__Microsoft: "Warning"
+      Logging__LogLevel__Microsoft.Hosting.Lifetime: "Information"
+    volumes:
+      # Volume для хранения SQLite БД бота
+      - ~/docker-volumes/telegram-bot-data:/app/Data
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /app/SugarStatistic.TelegramBot.dll || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Ollama - LLM для NLP парсинга
+  ollama:
+    image: ollama/ollama:latest
+    container_name: sugarstat-ollama
+    restart: unless-stopped
+    networks:
+      sugarnet:
+        ipv4_address: 172.18.0.7
+    volumes:
+      - ~/docker-volumes/ollama-models:/root/.ollama
+    ports:
+      - "11434:11434"   # Ollama API
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_KEEP_ALIVE=30
+      # Модель будет загружена при первом запуске через pull
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 8G
+        reservations:
+          memory: 4G
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+networks:
+  sugarnet:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.18.0.0/16
