@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using SugarStatistic.Api.Middlewares;
 using SugarStatistic.Data;
 using SugarStatistic.Api.Extensions;
 
@@ -139,6 +140,8 @@ public class Program
             await context.Database.MigrateAsync();
             logger.LogInformation("{DatabaseType} database initialized successfully.", databaseType);
         }
+
+        app.UseMiddleware<BuildVersionMiddleware>();
 
         app.UseAuthentication();
         app.UseAuthorization();
