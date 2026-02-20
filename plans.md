@@ -72,7 +72,7 @@
    - [x] **SUG-1: Статистика сахара (overall/average endpoints)**
    - [x] **SUG-2: Статистика давления (overall/average endpoints)**
    - [x] **SUG-3: Тренды статистики (trends endpoints, группировка day/week/month)**
-   - [ ] `/api/statistics/anomalies` - аномальные измерения
+   - [x] **SUG-5: Детекция аномалий (медицинские пороги + IQR, Warning/Critical)**
    - [ ] Графики и диаграммы (опционально)
 
 6. **Уведомления**

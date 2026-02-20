@@ -11,7 +11,8 @@ namespace SugarStatistic.Api.Controllers;
 [Authorize]
 public class PressureMeasurementController(
     IPressureMeasurementService pressureMeasurementService,
-    IPressureStatisticsService statisticsService) : ControllerBase
+    IPressureStatisticsService statisticsService,
+    IPressureAnomalyService anomalyService) : ControllerBase
 {
     [HttpGet]
     [Route("All")]
@@ -127,6 +128,33 @@ public class PressureMeasurementController(
 
         var result = await statisticsService.GetTrendsAsync(
             userEmail, groupBy, startDate, endDate, CancellationToken.None);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Получить отчёт об аномалиях давления для пользователя.
+    /// </summary>
+    /// <param name="userEmail">Email пользователя.</param>
+    /// <param name="startDate">Начало периода (опционально).</param>
+    /// <param name="endDate">Конец периода (опционально).</param>
+    /// <returns>Отчёт об аномалиях.</returns>
+    [HttpGet]
+    [Route("statistics/anomalies")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<PressureAnomalyReportDto>> GetAnomalies(
+        [FromQuery] string userEmail,
+        [FromQuery] DateTime? startDate = null,
+        [FromQuery] DateTime? endDate = null)
+    {
+        if (string.IsNullOrWhiteSpace(userEmail))
+        {
+            return BadRequest(new { error = "UserEmail is required" });
+        }
+
+        var result = await anomalyService.GetAnomaliesAsync(
+            userEmail, startDate, endDate, CancellationToken.None);
         return Ok(result);
     }
 }

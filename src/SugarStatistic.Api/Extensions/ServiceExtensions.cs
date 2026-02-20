@@ -67,6 +67,8 @@ public static class ServiceExtensions
         services.AddScoped<IPressureStatisticsService, PressureStatisticsService>();
         services.AddScoped<ISugarMeasurementService, SugarMeasurementService>();
         services.AddScoped<ISugarStatisticsService, SugarStatisticsService>();
+        services.AddScoped<ISugarAnomalyService, SugarAnomalyService>();
+        services.AddScoped<IPressureAnomalyService, PressureAnomalyService>();
     }
     
     public static void AddOpenTelemetry(WebApplicationBuilder builder)

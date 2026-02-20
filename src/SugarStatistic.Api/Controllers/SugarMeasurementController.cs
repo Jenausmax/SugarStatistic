@@ -11,7 +11,8 @@ namespace SugarStatistic.Api.Controllers;
 [Authorize]
 public class SugarMeasurementController(
     ISugarMeasurementService sugarMeasurementService,
-    ISugarStatisticsService statisticsService) : ControllerBase
+    ISugarStatisticsService statisticsService,
+    ISugarAnomalyService anomalyService) : ControllerBase
 {
     [HttpGet]
     [Route("All")]
@@ -131,6 +132,35 @@ public class SugarMeasurementController(
 
         var result = await statisticsService.GetTrendsAsync(
             userEmail, groupBy, startDate, endDate, timesAfterEating, CancellationToken.None);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Получить отчёт об аномалиях сахара для пользователя.
+    /// </summary>
+    /// <param name="userEmail">Email пользователя.</param>
+    /// <param name="startDate">Начало периода (опционально).</param>
+    /// <param name="endDate">Конец периода (опционально).</param>
+    /// <param name="timesAfterEating">Фильтр по времени после еды (опционально).</param>
+    /// <returns>Отчёт об аномалиях.</returns>
+    [HttpGet]
+    [Route("statistics/anomalies")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<SugarAnomalyReportDto>> GetAnomalies(
+        [FromQuery] string userEmail,
+        [FromQuery] DateTime? startDate = null,
+        [FromQuery] DateTime? endDate = null,
+        [FromQuery] int? timesAfterEating = null)
+    {
+        if (string.IsNullOrWhiteSpace(userEmail))
+        {
+            return BadRequest(new { error = "UserEmail is required" });
+        }
+
+        var result = await anomalyService.GetAnomaliesAsync(
+            userEmail, startDate, endDate, timesAfterEating, CancellationToken.None);
         return Ok(result);
     }
 }
