@@ -18,6 +18,9 @@ public class Program
         // Настройка OpenTelemetry
         ServiceExtensions.AddOpenTelemetry(builder);
 
+        builder.Services.Configure<SugarStatistic.Models.Options.AnomalyThresholdsOptions>(
+            builder.Configuration.GetSection(SugarStatistic.Models.Options.AnomalyThresholdsOptions.SectionName));
+
         builder.Services.AddServices();
         builder.Services.AddDb(builder.Configuration);
 
